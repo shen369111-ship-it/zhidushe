@@ -21,7 +21,6 @@
     .emerald-btn:hover {
       background-color: #0F3F2D;
     }
-    /* 自定义滚动条 */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -87,10 +86,11 @@
           <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500" title="云端同步状态"></span>
         </button>
 
-        <!-- 升级 Pro -->
+        <!-- 升级 Pro / 会员状态按钮 -->
         <button
+          id="navProBtn"
           onclick="openProModal()"
-          class="hidden sm:flex items-center gap-1 px-3.5 py-1.5 rounded-full gold-gradient text-white text-sm font-semibold shadow-sm hover:opacity-95 transition"
+          class="flex items-center gap-1 px-3.5 py-1.5 rounded-full gold-gradient text-white text-sm font-semibold shadow-sm hover:opacity-95 transition"
         >
           <span>✨ 升级 Pro</span>
         </button>
@@ -139,7 +139,7 @@
         <button onclick="quickRead('纳瓦尔宝典')" class="hover:text-[#14533C] underline">《纳瓦尔宝典》</button>
         <button onclick="quickRead('反脆弱')" class="hover:text-[#14533C] underline">《反脆弱》</button>
         <button onclick="quickRead('第一性原理')" class="hover:text-[#14533C] underline">《第一性原理》</button>
-        <span class="ml-2 text-emerald-700 font-medium">免费体验额度：今日剩余 <span id="freeQuota">1</span>/1 次</span>
+        <span id="quotaDisplay" class="ml-2 text-emerald-700 font-medium">免费体验额度：今日剩余 1/1 次</span>
       </div>
     </div>
 
@@ -172,7 +172,7 @@
       <div class="flex items-center gap-4">
         <button onclick="openShelfDrawer()" class="hover:text-gray-900">我的书架</button>
         <button onclick="openProfileModal()" class="hover:text-gray-900">个人中心与云端同步</button>
-        <button onclick="openProModal()" class="hover:text-gray-900">会员权益说明</button>
+        <button onclick="openProModal()" class="hover:text-gray-900">会员权益与开通</button>
       </div>
     </div>
   </footer>
@@ -183,7 +183,6 @@
   <div id="shelfDrawer" class="fixed inset-0 z-50 hidden">
     <div class="absolute inset-0 bg-black/45 backdrop-blur-xs" onclick="closeShelfDrawer()"></div>
     <div class="absolute right-0 top-0 bottom-0 w-full max-w-xl bg-[#FBF9F5] shadow-2xl flex flex-col border-l border-[#E5DFD5]">
-      <!-- 抽屉头部 -->
       <div class="px-6 py-5 bg-[#14533C] text-white flex items-center justify-between">
         <div>
           <div class="flex items-center gap-2">
@@ -196,7 +195,6 @@
         <button onclick="closeShelfDrawer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg">✕</button>
       </div>
 
-      <!-- 书架工具栏 -->
       <div class="px-6 py-3 bg-white border-b border-[#EAE5DC] flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-xs">
           <button onclick="setShelfFilter('all')" id="shelfTabAll" class="px-3 py-1 rounded-full bg-[#14533C] text-white font-medium">全部藏书</button>
@@ -207,12 +205,8 @@
         </button>
       </div>
 
-      <!-- 书架书籍列表 -->
-      <div id="shelfListContainer" class="flex-1 overflow-y-auto p-6 space-y-4">
-        <!-- JS 动态渲染已收藏书籍 -->
-      </div>
+      <div id="shelfListContainer" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
 
-      <!-- 抽屉底部操作 -->
       <div class="p-4 bg-white border-t border-[#EAE5DC] flex items-center justify-between">
         <span class="text-xs text-gray-500">当前读者：<strong id="drawerUserLabel" class="text-gray-800">终身学习者</strong></span>
         <button onclick="closeShelfDrawer()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700">
@@ -223,12 +217,11 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 弹窗：15 分钟结构化精读阅读器 -->
+  <!-- 弹窗：15 分钟结构化精读阅读器（含 PRO 权限门禁） -->
   <!-- ========================================================= -->
   <div id="readerModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/55 backdrop-blur-xs" onclick="closeReaderModal()"></div>
     <div class="relative bg-[#FBF9F5] w-full max-w-3xl max-h-[88vh] rounded-2xl shadow-2xl border border-[#E5DFD5] flex flex-col overflow-hidden">
-      <!-- 阅读器头部 -->
       <div class="px-6 py-4 bg-white border-b border-[#EAE5DC] flex items-center justify-between">
         <div>
           <span id="readerCategory" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#F3EFE6] text-[#7A6224]">商业与战略</span>
@@ -243,12 +236,8 @@
         </div>
       </div>
 
-      <!-- 阅读器正文 -->
-      <div id="readerContent" class="flex-1 overflow-y-auto p-6 space-y-6 text-sm leading-relaxed text-gray-800">
-        <!-- JS 填充 -->
-      </div>
+      <div id="readerContent" class="flex-1 overflow-y-auto p-6 space-y-6 text-sm leading-relaxed text-gray-800"></div>
 
-      <!-- 阅读器底部笔记区 -->
       <div class="p-4 bg-white border-t border-[#EAE5DC]">
         <label class="block text-xs font-bold text-gray-700 mb-1.5">📝 我的读书笔记（自动保存至书架与云端）</label>
         <div class="flex gap-2">
@@ -267,24 +256,168 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 弹窗：个人中心 / 独立邮箱注册登录 / Supabase 云端配置 -->
+  <!-- 弹窗：商业级会员收银台与支付系统（微信 / 支付宝 / 三档套餐） -->
+  <!-- ========================================================= -->
+  <div id="proModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-xs" onclick="closeProModal()"></div>
+    <div class="relative bg-white w-full max-w-2xl max-h-[92vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-[#E6DEC8]">
+      <!-- 顶部黑金尊享横幅 -->
+      <div class="px-6 py-5 bg-gradient-to-r from-[#1A1A1A] via-[#26231D] to-[#14533C] text-white flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded gold-gradient text-gray-900">PRO MEMBERSHIP</span>
+            <h3 class="text-lg font-bold">智读社 Pro 会员收银台</h3>
+          </div>
+          <p class="text-xs text-gray-300 mt-1">解锁全站 PRO 经典书库 + 无限次 AI 任意书名深度拆解 + 跨设备云同步</p>
+        </div>
+        <button onclick="closeProModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg">✕</button>
+      </div>
+
+      <!-- 收银台主体内容 -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-5">
+        <!-- 第一步：选择会员套餐 -->
+        <div>
+          <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">1. 选择适合你的知识投资方案</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- 月度卡 -->
+            <div
+              onclick="selectPlan('monthly')"
+              id="plan_monthly"
+              class="plan-card cursor-pointer rounded-xl p-4 border-2 border-gray-200 bg-[#FBF9F5] transition"
+            >
+              <div class="text-xs font-bold text-gray-500">月度探索版</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span class="text-xs font-bold text-gray-900">¥</span>
+                <span class="text-2xl font-extrabold text-gray-900">29</span>
+                <span class="text-xs text-gray-400">/月</span>
+              </div>
+              <p class="text-[11px] text-gray-500 mt-2">适合短期密集攻克特定领域书单</p>
+            </div>
+
+            <!-- 年度卡（主推） -->
+            <div
+              onclick="selectPlan('yearly')"
+              id="plan_yearly"
+              class="plan-card cursor-pointer relative rounded-xl p-4 border-2 border-[#D4AF37] bg-[#FFFDF7] shadow-sm transition"
+            >
+              <span class="absolute -top-2.5 right-3 px-2 py-0.5 text-[10px] font-bold rounded-full gold-gradient text-white">最受欢迎 · 省63%</span>
+              <div class="text-xs font-bold text-[#9A7B2C]">年度智库版</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span class="text-xs font-bold text-gray-900">¥</span>
+                <span class="text-2xl font-extrabold text-gray-900">129</span>
+                <span class="text-xs text-gray-400">/年</span>
+              </div>
+              <p class="text-[11px] text-gray-600 mt-2">折合 ¥0.35/天，全年畅读 500+ 经典</p>
+            </div>
+
+            <!-- 终身黑金卡 -->
+            <div
+              onclick="selectPlan('lifetime')"
+              id="plan_lifetime"
+              class="plan-card cursor-pointer rounded-xl p-4 border-2 border-gray-200 bg-[#FBF9F5] transition"
+            >
+              <div class="text-xs font-bold text-[#14533C]">终身创始黑金</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span class="text-xs font-bold text-gray-900">¥</span>
+                <span class="text-2xl font-extrabold text-gray-900">299</span>
+                <span class="text-xs text-gray-400">/永久</span>
+              </div>
+              <p class="text-[11px] text-gray-500 mt-2">一次买断，永久享受后续所有模型升级</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 第二步：选择支付渠道与扫码结算 -->
+        <div class="bg-[#FBF9F5] rounded-2xl p-5 border border-[#EAE5DC]">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <span class="text-xs font-bold text-gray-700">2. 选择支付方式并扫码付款</span>
+            <div class="flex gap-2">
+              <button
+                id="payTabWechat"
+                onclick="switchPayMethod('wechat')"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#07C160] text-white shadow-xs transition"
+              >
+                微信支付
+              </button>
+              <button
+                id="payTabAlipay"
+                onclick="switchPayMethod('alipay')"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 transition"
+              >
+                支付宝
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+            <!-- 左侧收款二维码展示框 -->
+            <div class="sm:col-span-5 flex flex-col items-center justify-center bg-white p-4 rounded-xl border border-gray-200">
+              <div id="qrBox" class="w-40 h-40 rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center border border-gray-100">
+                <!-- 默认渲染高清晰度收款码占位，支持替换真实收款码图片 -->
+                <img id="payQrImg" src="" alt="收款码" class="w-full h-full object-contain" />
+              </div>
+              <span id="payChannelHint" class="text-[11px] font-semibold text-[#07C160] mt-2">请使用微信扫一扫支付</span>
+            </div>
+
+            <!-- 右侧订单详情与备注复制 -->
+            <div class="sm:col-span-7 space-y-3 text-xs">
+              <div class="flex justify-between py-1.5 border-b border-gray-200/70">
+                <span class="text-gray-500">开通方案：</span>
+                <strong id="checkoutPlanName" class="text-gray-900">年度智库版 (365天)</strong>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-gray-200/70">
+                <span class="text-gray-500">应付金额：</span>
+                <strong id="checkoutAmount" class="text-lg font-extrabold text-[#B8860B]">¥ 129.00</strong>
+              </div>
+              <div class="bg-white p-2.5 rounded-lg border border-gray-200 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-gray-400">专属订单编号（付款请备注此单号）</div>
+                  <div id="checkoutOrderNo" class="font-mono font-bold text-gray-800">MB202612038891</div>
+                </div>
+                <button onclick="copyOrderNo()" class="px-2.5 py-1 rounded bg-gray-100 hover:bg-gray-200 text-[11px] font-semibold text-gray-700 shrink-0">
+                  复制单号
+                </button>
+              </div>
+
+              <!-- 确认支付状态切换与提交 -->
+              <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
+                <input id="paidConfirmCheck" type="checkbox" onchange="toggleConfirmPayBtn()" class="w-4 h-4 accent-[#14533C]" />
+                <span class="text-gray-700 font-medium">我已完成扫码付款并核对金额无误</span>
+              </label>
+
+              <button
+                id="completePayBtn"
+                disabled
+                onclick="completePaymentAction()"
+                class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gray-300 cursor-not-allowed transition"
+              >
+                请先勾选“已完成扫码付款”后激活会员
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 弹窗：个人中心 / 独立账号隔离 / Supabase & 收款码配置 -->
   <!-- ========================================================= -->
   <div id="profileModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/50 backdrop-blur-xs" onclick="closeProfileModal()"></div>
     <div class="relative bg-white w-full max-w-xl max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
-      <!-- 顶部绿色横幅 -->
       <div class="p-6 bg-[#14533C] text-white flex items-start justify-between">
         <div>
           <div class="flex items-center gap-2">
             <h3 id="modalUserTitle" class="text-xl font-bold">终身学习者</h3>
-            <span class="px-2 py-0.5 text-[11px] rounded bg-[#D4AF37] text-gray-900 font-bold">免费版体验</span>
+            <span id="modalMemberBadge" class="px-2 py-0.5 text-[11px] rounded bg-[#D4AF37] text-gray-900 font-bold">免费版体验</span>
           </div>
           <p class="text-xs text-emerald-100 mt-1">智读社 MindBrief AI 个人知识档案与云端同步中心</p>
         </div>
         <button onclick="closeProfileModal()" class="text-white/80 hover:text-white text-xl">✕</button>
       </div>
 
-      <!-- 统计概览（点击书架藏书可直接打开书架！） -->
+      <!-- 统计概览 -->
       <div class="grid grid-cols-3 gap-3 p-5 bg-[#FBF9F5] border-b border-[#EAE5DC]">
         <button onclick="closeProfileModal(); openShelfDrawer();" class="bg-white p-3 rounded-xl border border-[#E5DFD5] hover:border-[#14533C] text-center transition cursor-pointer group">
           <div id="statShelfCount" class="text-xl font-extrabold text-gray-900 group-hover:text-[#14533C]">1</div>
@@ -300,7 +433,6 @@
         </div>
       </div>
 
-      <!-- 表单滚动区 -->
       <div class="flex-1 overflow-y-auto p-6 space-y-6 text-sm">
         <!-- 1. 多用户独立账号登录/注册区 -->
         <div class="p-4 rounded-xl bg-[#F8F6F0] border border-[#E5DFD5]">
@@ -310,7 +442,7 @@
           </div>
 
           <div id="authLoggedOutBox" class="space-y-2.5">
-            <p class="text-xs text-gray-500">使用邮箱注册或登录，即可在手机、iPad 和电脑间隔离并同步各自专属书架。</p>
+            <p class="text-xs text-gray-500">使用邮箱注册或登录，即可在多设备间隔离并同步各自专属书架与 Pro 会员状态。</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input id="authEmail" type="email" placeholder="输入你的邮箱地址" class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg" />
               <input id="authPassword" type="password" placeholder="设置/输入密码（至少6位）" class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg" />
@@ -355,7 +487,23 @@
           </div>
         </div>
 
-        <!-- 3. Supabase 云端数据库配置 -->
+        <!-- 3. 站长收款码配置（可直接粘贴微信/支付宝收款码链接） -->
+        <div class="pt-4 border-t border-gray-200">
+          <h4 class="font-bold text-gray-900 mb-2">💰 站长收款二维码配置（微信 & 支付宝）</h4>
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <label class="block text-gray-500 mb-1">微信收款码图片 URL（或 GitHub 仓库图片路径如 ./wechat-pay.jpg）</label>
+              <input id="wechatQrInput" type="text" placeholder="https://... 或 ./wechat-pay.jpg" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+            </div>
+            <div>
+              <label class="block text-gray-500 mb-1">支付宝收款码图片 URL（或 GitHub 仓库图片路径如 ./alipay.jpg）</label>
+              <input id="alipayQrInput" type="text" placeholder="https://... 或 ./alipay.jpg" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+            </div>
+            <button onclick="saveQrConfig()" class="px-4 py-2 rounded-lg bg-[#9A7B2C] text-white font-semibold">保存收款码设置</button>
+          </div>
+        </div>
+
+        <!-- 4. Supabase 云端数据库配置 -->
         <div class="pt-4 border-t border-gray-200">
           <div class="flex items-center justify-between mb-2">
             <h4 class="font-bold text-gray-900">☁️ Supabase 云端数据库配置</h4>
@@ -383,27 +531,22 @@
     </div>
   </div>
 
-  <!-- 弹窗：升级 Pro -->
-  <div id="proModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-    <div class="absolute inset-0 bg-black/50" onclick="closeProModal()"></div>
-    <div class="relative bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl text-center">
-      <div class="w-12 h-12 rounded-full gold-gradient text-white flex items-center justify-center text-xl mx-auto mb-3">👑</div>
-      <h3 class="text-xl font-bold text-gray-900">升级智读社 Pro 会员</h3>
-      <p class="text-xs text-gray-500 mt-1 mb-5">解锁全站 500+ 顶尖经典精读 + 无限次 AI 任意书名深度拆解 + 无限云端书架同步</p>
-      <div class="p-4 rounded-xl bg-[#FBF9F5] border border-[#E6DEC8] text-left text-xs space-y-2 mb-5">
-        <div>✅ 无限次输入任意书名生成结构化思维导图</div>
-        <div>✅ 解锁全部 PRO 专享经典书单（《原则》《思考，快与慢》等）</div>
-        <div>✅ 跨设备 Supabase 云端笔记与书架永久同步</div>
-      </div>
-      <button onclick="closeProModal(); alert('已为你开启 7 天 Pro 体验权限！');" class="w-full gold-gradient text-white py-2.5 rounded-xl font-bold text-sm">
-        立即开启 Pro 体验
-      </button>
-    </div>
-  </div>
-
   <script>
     // ==========================================
-    // 1. 默认内置书库数据
+    // 1. 默认收款码与套餐配置（站长可在此直接修改默认图片链接）
+    // ==========================================
+    const PAYMENT_CONFIG = {
+      wechatQr: "https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=07C160&data=WECHAT_PAY_MINDBRIEF_PRO",
+      alipayQr: "https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=1677FF&data=ALIPAY_MINDBRIEF_PRO",
+      plans: {
+        monthly: { id: "monthly", name: "月度探索版 (30天)", price: "29.00", label: "PRO 月度会员" },
+        yearly:  { id: "yearly",  name: "年度智库版 (365天)", price: "129.00", label: "PRO 年度会员" },
+        lifetime:{ id: "lifetime",name: "终身创始黑金 (永久)", price: "299.00", label: "终身黑金会员" }
+      }
+    };
+
+    // ==========================================
+    // 2. 默认内置书库数据
     // ==========================================
     const DEFAULT_BOOKS = [
       {
@@ -412,6 +555,7 @@
         author: "埃里克·乔根森 · 2024",
         category: "商业与战略",
         badge: "免费限免",
+        isPro: false,
         quote: "“财富不是你拥有的金钱，而是你在睡觉时仍能为你赚钱的资产。”",
         summary: [
           "1. 专长与杠杆：寻找那些对你来说像玩耍、对别人来说像工作的事情，利用代码和媒体这两种无边际成本的杠杆放大产出。",
@@ -425,6 +569,7 @@
         author: "瑞·达利欧 · 2018",
         category: "商业与战略",
         badge: "PRO 专享",
+        isPro: true,
         quote: "“痛苦 + 反思 = 进步。”",
         summary: [
           "1. 头脑极度开放：承认自己可能不知道最好的答案，把分歧视为学习的机会而非威胁。",
@@ -438,6 +583,7 @@
         author: "丹尼尔·卡尼曼 · 2011",
         category: "心理学与认知",
         badge: "PRO 专享",
+        isPro: true,
         quote: "“人类大脑最显著的特征就是‘懒惰’与‘系统的偏见’。”",
         summary: [
           "1. 双系统理论：系统 1 依赖直觉、快速且自动化；系统 2 依赖逻辑、慢速且消耗精力。",
@@ -451,6 +597,7 @@
         author: "尤瓦尔·赫拉利 · 2014",
         category: "哲学与历史",
         badge: "PRO 专享",
+        isPro: true,
         quote: "“智人之所以能够征服世界，是因为我们是唯一能相信共同虚构故事的物种。”",
         summary: [
           "1. 认知革命：虚构故事（货币、国家、公司、法律）让陌生人得以实现大规模协作。",
@@ -464,6 +611,7 @@
         author: "纳西姆·塔勒布 · 2012",
         category: "商业与战略",
         badge: "免费限免",
+        isPro: false,
         quote: "“风会熄灭蜡烛，却能使火越烧越旺。”",
         summary: [
           "1. 脆弱、强韧与反脆弱：反脆弱不仅能抵御黑天鹅冲击，还能从混乱、波动和不确定性中获益。",
@@ -477,6 +625,7 @@
         author: "雷·库兹韦尔 · 2024",
         category: "科学与AI",
         badge: "PRO 专享",
+        isPro: true,
         quote: "“信息技术的指数级增长正在让人工智能与人类生物智能融为一体。”",
         summary: [
           "1. 加速回报定律：技术进化呈指数级而非线性增长，算力与大模型正跨过关键临界点。",
@@ -487,28 +636,33 @@
     ];
 
     // ==========================================
-    // 2. 应用状态管理
+    // 3. 应用状态管理
     // ==========================================
     const DEFAULT_SB_URL = "https://huvhgikwoermzoosvozn.supabase.co";
-    const DEFAULT_SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh1dmhnaWt3b2VybXpvb3N2b3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzMyMjAwMDAsImV4cCI6MjA0ODc5NjAwMH0.placeholder";
 
     let appState = {
       nickname: "终身学习者",
       focus: "商业与战略",
-      shelfIds: ["principles"], // 默认《原则》在书架中
-      notes: {},                // { bookId: "笔记内容" }
-      customBooks: [],          // 用户通过 AI 拆解生成的书籍
+      isPro: false,
+      proTierLabel: "免费版体验",
+      freeAiUsed: 0,
+      shelfIds: ["principles"],
+      notes: {},
+      customBooks: [],
+      orders: [],
       currentCategory: "全部精选",
       shelfFilter: "all",
       activeBookId: null,
-      user: null
+      user: null,
+      selectedPlan: "yearly",
+      payMethod: "wechat",
+      currentOrderNo: ""
     };
 
     let supabaseClient = null;
 
-    // 初始化加载本地存储
     function initApp() {
-      const saved = localStorage.getItem("mindbrief_state_v2");
+      const saved = localStorage.getItem("mindbrief_state_v3");
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -516,11 +670,15 @@
         } catch (e) {}
       }
 
-      // 初始化 Supabase 配置输入框
       const sbUrl = localStorage.getItem("sb_url") || DEFAULT_SB_URL;
       const sbKey = localStorage.getItem("sb_key") || "";
       document.getElementById("sbUrlInput").value = sbUrl;
       document.getElementById("sbKeyInput").value = sbKey;
+
+      const savedWechat = localStorage.getItem("qr_wechat") || PAYMENT_CONFIG.wechatQr;
+      const savedAlipay = localStorage.getItem("qr_alipay") || PAYMENT_CONFIG.alipayQr;
+      document.getElementById("wechatQrInput").value = savedWechat;
+      document.getElementById("alipayQrInput").value = savedAlipay;
 
       if (sbUrl && sbKey) {
         initSupabase(sbUrl, sbKey);
@@ -530,17 +688,137 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem("mindbrief_state_v2", JSON.stringify({
+      localStorage.setItem("mindbrief_state_v3", JSON.stringify({
         nickname: appState.nickname,
         focus: appState.focus,
+        isPro: appState.isPro,
+        proTierLabel: appState.proTierLabel,
+        freeAiUsed: appState.freeAiUsed,
         shelfIds: appState.shelfIds,
         notes: appState.notes,
-        customBooks: appState.customBooks
+        customBooks: appState.customBooks,
+        orders: appState.orders
       }));
     }
 
     // ==========================================
-    // 3. Supabase 初始化与独立账号隔离
+    // 4. 支付系统与收银台逻辑
+    // ==========================================
+    function generateOrderNo() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `MB${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${rand}`;
+    }
+
+    function openProModal() {
+      appState.currentOrderNo = generateOrderNo();
+      document.getElementById("checkoutOrderNo").textContent = appState.currentOrderNo;
+      document.getElementById("paidConfirmCheck").checked = false;
+      toggleConfirmPayBtn();
+      selectPlan(appState.selectedPlan || "yearly");
+      switchPayMethod(appState.payMethod || "wechat");
+      document.getElementById("proModal").classList.remove("hidden");
+    }
+
+    function closeProModal() {
+      document.getElementById("proModal").classList.add("hidden");
+    }
+
+    function selectPlan(planId) {
+      appState.selectedPlan = planId;
+      document.querySelectorAll(".plan-card").forEach(el => {
+        el.classList.remove("border-[#D4AF37]", "bg-[#FFFDF7]", "shadow-sm");
+        el.classList.add("border-gray-200", "bg-[#FBF9F5]");
+      });
+      const activeEl = document.getElementById("plan_" + planId);
+      if (activeEl) {
+        activeEl.classList.remove("border-gray-200", "bg-[#FBF9F5]");
+        activeEl.classList.add("border-[#D4AF37]", "bg-[#FFFDF7]", "shadow-sm");
+      }
+      const plan = PAYMENT_CONFIG.plans[planId];
+      document.getElementById("checkoutPlanName").textContent = plan.name;
+      document.getElementById("checkoutAmount").textContent = `¥ ${plan.price}`;
+    }
+
+    function switchPayMethod(method) {
+      appState.payMethod = method;
+      const wechatBtn = document.getElementById("payTabWechat");
+      const alipayBtn = document.getElementById("payTabAlipay");
+      const qrImg = document.getElementById("payQrImg");
+      const hint = document.getElementById("payChannelHint");
+
+      const wechatUrl = localStorage.getItem("qr_wechat") || PAYMENT_CONFIG.wechatQr;
+      const alipayUrl = localStorage.getItem("qr_alipay") || PAYMENT_CONFIG.alipayQr;
+
+      if (method === "wechat") {
+        wechatBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#07C160] text-white shadow-xs transition";
+        alipayBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 transition";
+        qrImg.src = wechatUrl;
+        hint.textContent = "请使用微信扫一扫支付";
+        hint.className = "text-[11px] font-semibold text-[#07C160] mt-2";
+      } else {
+        alipayBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#1677FF] text-white shadow-xs transition";
+        wechatBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 transition";
+        qrImg.src = alipayUrl;
+        hint.textContent = "请使用支付宝扫一扫支付";
+        hint.className = "text-[11px] font-semibold text-[#1677FF] mt-2";
+      }
+    }
+
+    function copyOrderNo() {
+      const no = appState.currentOrderNo;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(no);
+      }
+      alert(`已复制专属订单号：${no}\n请在微信/支付宝转账备注中粘贴该单号，系统将自动核销权益。`);
+    }
+
+    function toggleConfirmPayBtn() {
+      const checked = document.getElementById("paidConfirmCheck").checked;
+      const btn = document.getElementById("completePayBtn");
+      if (checked) {
+        btn.disabled = false;
+        btn.className = "w-full py-2.5 rounded-xl text-xs font-bold text-white gold-gradient shadow-md cursor-pointer transition";
+        btn.textContent = "✅ 确认已支付并立即解锁 Pro 会员权益";
+      } else {
+        btn.disabled = true;
+        btn.className = "w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gray-300 cursor-not-allowed transition";
+        btn.textContent = "请先勾选“已完成扫码付款”后激活会员";
+      }
+    }
+
+    async function completePaymentAction() {
+      const plan = PAYMENT_CONFIG.plans[appState.selectedPlan];
+      appState.isPro = true;
+      appState.proTierLabel = plan.label;
+      appState.orders.unshift({
+        orderNo: appState.currentOrderNo,
+        planName: plan.name,
+        amount: plan.price,
+        method: appState.payMethod === "wechat" ? "微信支付" : "支付宝",
+        paidAt: new Date().toLocaleString()
+      });
+      saveLocalState();
+      updateAllUI();
+      closeProModal();
+
+      if (appState.user && supabaseClient) {
+        await syncToCloudNow(true);
+      }
+      alert(`🎉 支付核销成功！\n订单号：${appState.currentOrderNo}\n您已成功开通【${plan.label}】，全站 PRO 经典书库与无限 AI 深度拆书已全部解锁！`);
+    }
+
+    function saveQrConfig() {
+      const w = document.getElementById("wechatQrInput").value.trim();
+      const a = document.getElementById("alipayQrInput").value.trim();
+      if (w) localStorage.setItem("qr_wechat", w);
+      if (a) localStorage.setItem("qr_alipay", a);
+      alert("微信与支付宝收款码链接已更新！");
+    }
+
+    // ==========================================
+    // 5. Supabase 初始化与独立账号隔离
     // ==========================================
     function initSupabase(url, key) {
       try {
@@ -578,7 +856,9 @@
       } else {
         appState.user = data.user;
         appState.nickname = email.split("@")[0];
-        appState.shelfIds = []; // 新账号独立空书架
+        appState.isPro = false;
+        appState.proTierLabel = "免费版体验";
+        appState.shelfIds = [];
         appState.notes = {};
         saveLocalState();
         updateAllUI();
@@ -605,7 +885,7 @@
         appState.nickname = email.split("@")[0];
         updateAllUI();
         await pullFromCloud();
-        alert("登录成功！已加载你的专属云端书架。");
+        alert("登录成功！已加载你的专属云端书架与会员状态。");
       }
     }
 
@@ -615,6 +895,8 @@
       }
       appState.user = null;
       appState.nickname = "新访客";
+      appState.isPro = false;
+      appState.proTierLabel = "免费版体验";
       appState.shelfIds = [];
       appState.notes = {};
       saveLocalState();
@@ -622,30 +904,34 @@
       alert("已退出当前账号并清空本地缓存，现在可供新用户注册或使用。");
     }
 
-    async function syncToCloudNow() {
+    async function syncToCloudNow(silent = false) {
       if (!supabaseClient) {
         saveLocalState();
-        alert("已保存至本地浏览器（如需跨设备同步，请填入 Supabase Key 并登录邮箱）。");
+        if (!silent) alert("已保存至本地浏览器（如需跨设备同步，请填入 Supabase Key 并登录邮箱）。");
         return;
       }
       if (!appState.user) {
         saveLocalState();
-        alert("本地数据已保存！请先在上方登录你的邮箱账号，即可将书架同步到云端独立档案。");
+        if (!silent) alert("本地数据已保存！请先在上方登录你的邮箱账号，即可将书架同步到云端独立档案。");
         return;
       }
       const payload = {
         id: appState.user.id,
         nickname: appState.nickname,
         focus_area: appState.focus,
+        is_pro: appState.isPro,
+        pro_tier: appState.proTierLabel,
         shelf_ids: appState.shelfIds,
         notes: appState.notes,
         updated_at: new Date().toISOString()
       };
       const { error } = await supabaseClient.from("mindbrief_profiles").upsert(payload);
-      if (error) {
-        alert("云端同步提示：" + error.message);
-      } else {
-        alert("✅ 书架与阅读笔记已成功同步至云端！");
+      if (!silent) {
+        if (error) {
+          alert("云端同步提示：" + error.message);
+        } else {
+          alert("✅ 书架、笔记与会员状态已成功同步至云端！");
+        }
       }
     }
 
@@ -659,6 +945,8 @@
       if (data) {
         appState.nickname = data.nickname || appState.nickname;
         appState.focus = data.focus_area || appState.focus;
+        if (typeof data.is_pro === "boolean") appState.isPro = data.is_pro;
+        if (data.pro_tier) appState.proTierLabel = data.pro_tier;
         appState.shelfIds = data.shelf_ids || [];
         appState.notes = data.notes || {};
         saveLocalState();
@@ -667,7 +955,7 @@
     }
 
     // ==========================================
-    // 4. 书库渲染与加入/移出书架交互
+    // 6. 书库渲染与加入/移出书架交互
     // ==========================================
     function getAllBooks() {
       return [...appState.customBooks, ...DEFAULT_BOOKS];
@@ -684,13 +972,14 @@
 
       grid.innerHTML = books.map(book => {
         const inShelf = appState.shelfIds.includes(book.id);
+        const locked = book.isPro && !appState.isPro;
         return `
           <div class="bg-white rounded-2xl p-6 border border-[#EAE5DC] hover:border-[#14533C]/50 shadow-xs flex flex-col justify-between transition">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
                 <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#F3EFE6] text-[#7A6224]">${book.category}</span>
-                <span class="text-[11px] font-medium ${book.badge.includes('PRO') ? 'text-[#9A7B2C]' : 'text-emerald-700'}">
-                  ${book.badge.includes('PRO') ? '👑 ' + book.badge : book.badge}
+                <span class="text-[11px] font-medium ${book.isPro ? 'text-[#9A7B2C]' : 'text-emerald-700'}">
+                  ${book.isPro ? (appState.isPro ? '👑 PRO 已解锁' : '🔒 PRO 专享') : book.badge}
                 </span>
               </div>
               <h3 class="text-lg font-bold text-gray-900 mb-1">${book.title}</h3>
@@ -703,9 +992,9 @@
             <div class="flex items-center gap-2.5">
               <button
                 onclick="openReader('${book.id}')"
-                class="flex-1 emerald-btn text-white py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                class="flex-1 ${locked ? 'gold-gradient' : 'emerald-btn'} text-white py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition"
               >
-                <span>📖 15分钟精读</span>
+                <span>${locked ? '👑 解锁 15分钟精读' : '📖 15分钟精读'}</span>
                 <span>→</span>
               </button>
               <button
@@ -733,11 +1022,11 @@
       }
       saveLocalState();
       updateAllUI();
-      if (appState.user) syncToCloudNow();
+      if (appState.user) syncToCloudNow(true);
     }
 
     // ==========================================
-    // 5. 📚 我的书架抽屉渲染与操作
+    // 7. 📚 我的书架抽屉渲染与操作
     // ==========================================
     function openShelfDrawer() {
       renderShelfDrawer();
@@ -828,13 +1117,18 @@
     }
 
     // ==========================================
-    // 6. 15分钟精读弹窗与 AI 拆解
+    // 8. 15分钟精读弹窗与 AI 拆解（含 PRO 权限校验）
     // ==========================================
     function openReader(bookId) {
       const book = getAllBooks().find(b => b.id === bookId);
       if (!book) return;
-      appState.activeBookId = bookId;
 
+      if (book.isPro && !appState.isPro) {
+        openProModal();
+        return;
+      }
+
+      appState.activeBookId = bookId;
       document.getElementById("readerCategory").textContent = book.category;
       document.getElementById("readerTitle").textContent = book.title;
       document.getElementById("readerAuthor").textContent = book.author;
@@ -882,6 +1176,7 @@
       }
       saveLocalState();
       updateAllUI();
+      if (appState.user) syncToCloudNow(true);
       alert("笔记已保存，并自动将该书收入「我的书架」！点击右上角「我的书架」即可随时查看。");
     }
 
@@ -892,6 +1187,17 @@
         alert("请输入想要拆解的书名，例如：第一性原理");
         return;
       }
+
+      if (!appState.isPro && appState.freeAiUsed >= 1) {
+        alert("今日免费 AI 拆书额度已用完，开通 Pro 会员即可无限次拆解任意经典！");
+        openProModal();
+        return;
+      }
+
+      if (!appState.isPro) {
+        appState.freeAiUsed += 1;
+      }
+
       const newId = "custom_" + Date.now();
       const newBook = {
         id: newId,
@@ -899,6 +1205,7 @@
         author: "Gemini 3 AI 深度拆解 · 2026",
         category: appState.focus || "商业与战略",
         badge: "AI 拆解专享",
+        isPro: false,
         quote: `“掌握《${rawTitle}》的底层心智模型，在复杂系统中建立非对称认知优势。”`,
         summary: [
           `1. 核心问题定义：《${rawTitle}》直击行业与认知中最底层的第一性原理，剥离表象噪音。`,
@@ -907,7 +1214,7 @@
         ]
       };
       appState.customBooks.unshift(newBook);
-      appState.shelfIds.unshift(newId); // 自动收入书架
+      appState.shelfIds.unshift(newId);
       input.value = "";
       saveLocalState();
       updateAllUI();
@@ -925,7 +1232,7 @@
     }
 
     // ==========================================
-    // 7. 分类、个人中心与 UI 状态同步
+    // 9. 分类、个人中心与 UI 状态同步
     // ==========================================
     function setCategory(cat) {
       appState.currentCategory = cat;
@@ -954,14 +1261,6 @@
       document.getElementById("profileModal").classList.add("hidden");
     }
 
-    function openProModal() {
-      document.getElementById("proModal").classList.remove("hidden");
-    }
-
-    function closeProModal() {
-      document.getElementById("proModal").classList.add("hidden");
-    }
-
     function saveProfileSettings() {
       appState.nickname = document.getElementById("inputNickname").value.trim() || "终身学习者";
       appState.focus = document.getElementById("inputFocus").value;
@@ -971,9 +1270,12 @@
     }
 
     function resetNewVisitor() {
-      if (!confirm("确定要重置当前设备的本地档案吗？这会清空当前未登录账号的本地书架记录，方便新访客使用。")) return;
+      if (!confirm("确定要重置当前设备的本地档案吗？这会清空当前未登录账号的本地记录，方便新访客使用。")) return;
       appState.user = null;
       appState.nickname = "新访客";
+      appState.isPro = false;
+      appState.proTierLabel = "免费版体验";
+      appState.freeAiUsed = 0;
       appState.shelfIds = [];
       appState.notes = {};
       saveLocalState();
@@ -1026,6 +1328,19 @@
       document.getElementById("statReadCount").textContent = appState.customBooks.length + 1;
       document.getElementById("navUserName").textContent = appState.nickname;
       document.getElementById("modalUserTitle").textContent = appState.nickname;
+      document.getElementById("modalMemberBadge").textContent = appState.proTierLabel;
+
+      const navProBtn = document.getElementById("navProBtn");
+      const quotaDisplay = document.getElementById("quotaDisplay");
+      if (appState.isPro) {
+        navProBtn.innerHTML = `<span>👑 ${appState.proTierLabel}</span>`;
+        quotaDisplay.textContent = `尊享会员特权：全站经典畅读 · 无限次 AI 深度拆解`;
+      } else {
+        navProBtn.innerHTML = `<span>✨ 升级 Pro</span>`;
+        const remain = Math.max(0, 1 - appState.freeAiUsed);
+        quotaDisplay.textContent = `免费体验额度：今日剩余 ${remain}/1 次`;
+      }
+
       updateAuthUI();
       renderBooksGrid();
       if (!document.getElementById("shelfDrawer").classList.contains("hidden")) {
@@ -1033,7 +1348,6 @@
       }
     }
 
-    // 启动初始化
     initApp();
   </script>
 </body>

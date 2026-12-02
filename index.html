@@ -179,6 +179,17 @@
                         <span id="shelfCountBadge" class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amberGold text-[10px] font-bold">0</span>
                     </button>
 
+                    <!-- 个人中心入口按钮 -->
+                    <button 
+                        id="profileCenterNavBtn"
+                        onclick="openProfileModal()"
+                        title="查看会员权益、支付凭证记录与账号设置"
+                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-stone-300 bg-white hover:border-ink text-xs font-medium text-ink transition-all cursor-pointer shadow-2xs"
+                    >
+                        <i data-lucide="user-circle" class="w-3.5 h-3.5 text-navy"></i>
+                        <span id="navProfileName" class="hidden sm:inline">个人中心</span>
+                    </button>
+
                     <!-- 会员状态一键切换器（用于演示商业闭环） -->
                     <button 
                         id="membershipToggleBtn"
@@ -1058,6 +1069,112 @@
         </div>
     </div>
 
+    <!-- 7. 个人中心模态框 (Profile Center Modal) -->
+    <div id="profileCenterModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-ink/60 backdrop-blur-xs" onclick="if(event.target===this) closeProfileModal()">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="bg-paper w-full max-w-2xl rounded-2xl shadow-2xl border border-stone-200 overflow-hidden">
+                <!-- 头部 -->
+                <div class="px-6 py-5 bg-ink text-paper flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center font-serif font-bold text-lg">
+                            <span id="profileAvatarInitial">读</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 id="profileDisplayName" class="font-serif font-bold text-lg text-white">终身学习者</h3>
+                                <span id="profileTierBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-700 text-stone-200">免费体验版</span>
+                            </div>
+                            <p class="text-xs text-stone-400 mt-0.5">智读社 MindBrief AI 个人认知档案与权益中心</p>
+                        </div>
+                    </div>
+                    <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-6 max-h-[78vh] overflow-y-auto">
+                    <!-- 统计概览卡片 -->
+                    <div class="grid grid-cols-3 gap-3.5">
+                        <div class="p-4 rounded-xl bg-white border border-stone-200 text-center">
+                            <div id="statShelfCount" class="font-serif text-2xl font-bold text-ink">0</div>
+                            <div class="text-xs text-inkMuted mt-0.5">书架藏书</div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white border border-stone-200 text-center">
+                            <div id="statAiUsedCount" class="font-serif text-2xl font-bold text-amberGold">0</div>
+                            <div class="text-xs text-inkMuted mt-0.5">已用 AI 拆书</div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white border border-stone-200 text-center">
+                            <div id="statProofCount" class="font-serif text-2xl font-bold text-emerald-700">0</div>
+                            <div class="text-xs text-inkMuted mt-0.5">支付凭证记录</div>
+                        </div>
+                    </div>
+
+                    <!-- 账号昵称与阅读偏好设置 -->
+                    <div class="p-5 rounded-2xl bg-white border border-stone-200 space-y-4">
+                        <h4 class="font-serif font-bold text-base text-ink flex items-center gap-2">
+                            <i data-lucide="settings" class="w-4 h-4 text-amberGold"></i>
+                            <span>个人档案与阅读偏好</span>
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="profileNicknameInput" class="block text-xs font-semibold text-inkMuted mb-1.5">读者昵称</label>
+                                <input type="text" id="profileNicknameInput" maxlength="20" placeholder="输入您的昵称"
+                                    class="w-full px-3.5 py-2 rounded-xl bg-paper border border-stone-300 text-sm text-ink focus:outline-none focus:border-ink" />
+                            </div>
+                            <div>
+                                <label for="profileGoalSelect" class="block text-xs font-semibold text-inkMuted mb-1.5">当前重点精读方向</label>
+                                <select id="profileGoalSelect"
+                                    class="w-full px-3.5 py-2 rounded-xl bg-paper border border-stone-300 text-sm text-ink focus:outline-none focus:border-ink">
+                                    <option value="商业与战略">商业与战略</option>
+                                    <option value="心理学与认知">心理学与认知</option>
+                                    <option value="科技与AI">科技与AI</option>
+                                    <option value="历史与人类学">历史与人类学</option>
+                                    <option value="哲学与经典">哲学与经典</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-1">
+                            <button onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl bg-ink hover:bg-amberGold text-paper text-xs font-semibold transition-colors cursor-pointer">
+                                保存个人设置
+                            </button>
+                            <button onclick="closeProfileModal(); openCheckoutModal('pro');" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amberGold text-xs font-semibold transition-colors cursor-pointer">
+                                管理/升级 Pro 会员
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 已提交的支付凭证核验记录 -->
+                    <div class="p-5 rounded-2xl bg-white border border-stone-200">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-serif font-bold text-base text-ink flex items-center gap-2">
+                                <i data-lucide="receipt" class="w-4 h-4 text-emerald-700"></i>
+                                <span>支付凭证核验记录</span>
+                            </h4>
+                            <span class="text-[11px] text-stone-400">先享后审流水档案</span>
+                        </div>
+                        <div id="profilePaymentRecords" class="space-y-2.5 text-xs">
+                            <!-- 由 JS 动态渲染 -->
+                        </div>
+                    </div>
+
+                    <!-- 数据备份与恢复快捷区 -->
+                    <div class="p-4 rounded-xl bg-paperDark/70 border border-stone-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <span class="text-inkMuted">数据存储在本地浏览器，建议定期导出备份档案：</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="exportUserArchiveJson()" class="px-3 py-1.5 rounded-lg bg-white border border-stone-300 hover:border-ink font-semibold text-ink cursor-pointer">
+                                导出完整档案 (.json)
+                            </button>
+                            <label class="px-3 py-1.5 rounded-lg bg-white border border-stone-300 hover:border-ink font-semibold text-ink cursor-pointer">
+                                导入恢复
+                                <input type="file" accept=".json" onchange="importUserArchiveJson(event)" class="hidden" />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 核心应用逻辑与数据结构 -->
     <script>
         // ==========================================
@@ -1550,7 +1667,12 @@
             audioTotalSeconds: 860,
             audioSpeed: 1.0,
             audioInterval: null,
-            bookshelf: []
+            bookshelf: [],
+            profile: {
+                nickname: '终身学习者',
+                goal: '商业与战略',
+                paymentRecords: []
+            }
         };
 
         // ==========================================
@@ -1558,10 +1680,12 @@
         // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             loadBookshelfFromStorage();
+            loadProfileFromStorage();
             lucide.createIcons();
             renderBooksGrid();
             updateMembershipUI();
             updateBookshelfUI();
+            updateProfileUI();
             setupSearchAndFilters();
 
             // 预加载浏览器语音列表
@@ -2371,7 +2495,18 @@
             setTimeout(() => {
                 closeCheckoutModal();
                 appState.isPro = true;
+                appState.profile.paymentRecords.unshift({
+                    id: 'ORD-' + Date.now().toString().slice(-6),
+                    method: appState.paymentMethod === 'wechat' ? '微信支付' : (appState.paymentMethod === 'alipay' ? '支付宝' : '银行卡'),
+                    last6: txCode,
+                    plan: appState.selectedCheckoutPlan === 'team' ? '企业团队版' : (appState.billingCycle === 'yearly' ? 'Pro 年费版' : 'Pro 月度版'),
+                    price: document.getElementById('checkoutPrice').textContent,
+                    time: new Date().toLocaleString('zh-CN'),
+                    status: '先享已开通·待复核'
+                });
+                saveProfileToStorage();
                 updateMembershipUI();
+                updateProfileUI();
                 renderBooksGrid();
                 applyBookPaywallState();
                 showToast(`✅ 凭证 [#${txCode}] 已登记！已为您开启 Pro 先享体验，后台将在 5 分钟内自动复核到账流水。`, 'success');
@@ -2483,6 +2618,7 @@
                     appState.freeCustomAiUsed += 1;
                     updateMembershipUI();
                 }
+                updateProfileUI();
 
                 renderCustomSummaryResult(parsed);
                 showToast('AI 结构化精读卡片生成完成！', 'success');
@@ -2506,6 +2642,7 @@
                     appState.freeCustomAiUsed += 1;
                     updateMembershipUI();
                 }
+                updateProfileUI();
                 renderCustomSummaryResult(fallback);
                 showToast('已为您生成结构化精读卡片。', 'success');
             } finally {
@@ -2771,83 +2908,161 @@
             lucide.createIcons();
         }
 
-        function closeBookshelfDrawer() {
-            document.getElementById('bookshelfDrawer').classList.add('hidden');
+        // ==========================================
+        // 11. 个人中心 (Profile Center) 管理与持久化逻辑
+        // ==========================================
+        function loadProfileFromStorage() {
+            try {
+                const saved = localStorage.getItem('mindbrief_profile');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState.profile = {
+                        nickname: parsed.nickname || '终身学习者',
+                        goal: parsed.goal || '商业与战略',
+                        paymentRecords: Array.isArray(parsed.paymentRecords) ? parsed.paymentRecords : []
+                    };
+                }
+            } catch (e) {}
         }
 
-        function clearBookshelf() {
-            if (appState.bookshelf.length === 0) return;
-            appState.bookshelf = [];
-            saveBookshelfToStorage();
-            updateBookshelfUI();
-            renderBooksGrid();
-            updateModalShelfButton();
-            showToast('已清空我的书架', 'info');
+        function saveProfileToStorage() {
+            try {
+                localStorage.setItem('mindbrief_profile', JSON.stringify(appState.profile));
+            } catch (e) {}
         }
 
-        function updateBookshelfUI() {
-            const countBadge = document.getElementById('shelfCountBadge');
-            const totalEl = document.getElementById('drawerShelfTotal');
-            const container = document.getElementById('bookshelfListContainer');
+        function openProfileModal() {
+            updateProfileUI();
+            document.getElementById('profileCenterModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
 
-            const count = appState.bookshelf.length;
-            if (countBadge) countBadge.textContent = count;
-            if (totalEl) totalEl.textContent = count;
-            if (!container) return;
+        function closeProfileModal() {
+            document.getElementById('profileCenterModal').classList.add('hidden');
+        }
 
-            if (count === 0) {
-                container.innerHTML = `
-                    <div class="py-16 text-center">
-                        <div class="w-12 h-12 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-3">
-                            <i data-lucide="bookmark-plus" class="w-6 h-6"></i>
-                        </div>
-                        <h4 class="font-serif font-bold text-base text-ink mb-1">您的私人书架还是空的</h4>
-                        <p class="text-xs text-inkMuted max-w-xs mx-auto">点击任意书籍卡片右上角的书签图标，即可将经典巨著收入囊中随时精读。</p>
-                    </div>
-                `;
-                lucide.createIcons();
+        function saveProfileSettings() {
+            const nickInput = document.getElementById('profileNicknameInput');
+            const goalSelect = document.getElementById('profileGoalSelect');
+            const nextNick = (nickInput && nickInput.value.trim()) || '终身学习者';
+            const nextGoal = (goalSelect && goalSelect.value) || '商业与战略';
+
+            appState.profile.nickname = nextNick;
+            appState.profile.goal = nextGoal;
+            saveProfileToStorage();
+            updateProfileUI();
+            showToast('个人档案设置已保存！', 'success');
+        }
+
+        function updateProfileUI() {
+            const nick = appState.profile.nickname || '终身学习者';
+            const navNameEl = document.getElementById('navProfileName');
+            const displayNameEl = document.getElementById('profileDisplayName');
+            const initialEl = document.getElementById('profileAvatarInitial');
+            const tierBadgeEl = document.getElementById('profileTierBadge');
+            const nickInput = document.getElementById('profileNicknameInput');
+            const goalSelect = document.getElementById('profileGoalSelect');
+
+            if (navNameEl) navNameEl.textContent = nick;
+            if (displayNameEl) displayNameEl.textContent = nick;
+            if (initialEl) initialEl.textContent = nick.slice(0, 1);
+            if (nickInput) nickInput.value = nick;
+            if (goalSelect) goalSelect.value = appState.profile.goal || '商业与战略';
+
+            if (tierBadgeEl) {
+                if (appState.isPro) {
+                    tierBadgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-ink';
+                    tierBadgeEl.textContent = 'PRO 尊享会员';
+                } else {
+                    tierBadgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-700 text-stone-200';
+                    tierBadgeEl.textContent = '免费体验版';
+                }
+            }
+
+            const records = appState.profile.paymentRecords || [];
+            const statShelf = document.getElementById('statShelfCount');
+            const statAi = document.getElementById('statAiUsedCount');
+            const statProof = document.getElementById('statProofCount');
+            if (statShelf) statShelf.textContent = appState.bookshelf.length;
+            if (statAi) statAi.textContent = appState.freeCustomAiUsed;
+            if (statProof) statProof.textContent = records.length;
+
+            const recordsBox = document.getElementById('profilePaymentRecords');
+            if (!recordsBox) return;
+
+            if (records.length === 0) {
+                recordsBox.innerHTML = `<div class="py-6 text-center text-stone-400">暂无已提交的支付凭证记录</div>`;
                 return;
             }
 
-            container.innerHTML = appState.bookshelf.map(item => {
-                const book = BOOKS_DATA.find(b => b.id === item.id);
-                if (!book) return '';
-                const isUnlocked = book.isFree || appState.isPro;
-
-                return `
-                    <div class="p-3.5 rounded-2xl bg-white border border-stone-200 hover:border-stone-400 transition-all flex gap-3.5 items-center group shadow-2xs">
-                        <!-- 迷你立体书封 -->
-                        <div onclick="closeBookshelfDrawer(); openBookModal('${book.id}')" class="w-14 aspect-[2/3] rounded-r-md rounded-l-xs bg-gradient-to-br ${book.coverBg} p-2 flex flex-col justify-between text-white shrink-0 cursor-pointer shadow-xs">
-                            <span class="font-serif font-bold text-[10px] leading-tight line-clamp-3 ${book.coverAccent}">${book.title}</span>
-                            <span class="text-[8px] text-white/75 truncate">${book.author}</span>
+            recordsBox.innerHTML = records.map(rec => `
+                <div class="p-3 rounded-xl bg-paper border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <div class="font-semibold text-ink">
+                            ${escapeHtml(rec.plan)} · <span class="text-amberGold">${escapeHtml(rec.price)}</span>
+                            <span class="ml-1.5 font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-stone-200">尾号 #${escapeHtml(rec.last6)}</span>
                         </div>
-
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-1.5 mb-1">
-                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">${book.category}</span>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded ${isUnlocked ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amberGold'} font-medium">
-                                    ${isUnlocked ? '可畅读' : 'Pro锁定'}
-                                </span>
-                            </div>
-                            <h4 onclick="closeBookshelfDrawer(); openBookModal('${book.id}')" class="font-serif font-bold text-sm text-ink hover:text-amberGold truncate cursor-pointer">
-                                《${book.title}》
-                            </h4>
-                            <p class="text-xs text-inkMuted truncate mt-0.5">${book.author} · 收藏于 ${item.addedAt}</p>
-                            <div class="mt-2 flex items-center gap-3">
-                                <button onclick="closeBookshelfDrawer(); openBookModal('${book.id}')" class="text-xs font-semibold text-amberGold hover:underline flex items-center gap-1 cursor-pointer">
-                                    <span>继续精读</span>
-                                    <i data-lucide="arrow-right" class="w-3 h-3"></i>
-                                </button>
-                                <button onclick="toggleBookInShelfById('${book.id}')" class="text-xs text-stone-400 hover:text-rose-600 cursor-pointer">
-                                    移出书架
-                                </button>
-                            </div>
-                        </div>
+                        <div class="text-[11px] text-inkMuted mt-0.5">${escapeHtml(rec.method)} · ${escapeHtml(rec.time)}</div>
                     </div>
-                `;
-            }).join('');
+                    <span class="self-start sm:self-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[11px]">
+                        ${escapeHtml(rec.status)}
+                    </span>
+                </div>
+            `).join('');
+        }
 
-            lucide.createIcons();
+        function exportUserArchiveJson() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                isPro: appState.isPro,
+                profile: appState.profile,
+                bookshelf: appState.bookshelf
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mindbrief_user_archive.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('已导出个人档案与书架备份 (.json)', 'success');
+        }
+
+        function importUserArchiveJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed.bookshelf)) {
+                        appState.bookshelf = parsed.bookshelf;
+                        saveBookshelfToStorage();
+                    }
+                    if (parsed.profile && typeof parsed.profile === 'object') {
+                        appState.profile = {
+                            nickname: parsed.profile.nickname || '终身学习者',
+                            goal: parsed.profile.goal || '商业与战略',
+                            paymentRecords: Array.isArray(parsed.profile.paymentRecords) ? parsed.profile.paymentRecords : []
+                        };
+                        saveProfileToStorage();
+                    }
+                    if (typeof parsed.isPro === 'boolean') {
+                        appState.isPro = parsed.isPro;
+                    }
+                    updateMembershipUI();
+                    updateBookshelfUI();
+                    updateProfileUI();
+                    renderBooksGrid();
+                    showToast('个人档案与书架数据已成功恢复！', 'success');
+                } catch (err) {
+                    showToast('备份文件格式无效，请检查后重试。', 'warning');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
         }
     </script>
 </body>

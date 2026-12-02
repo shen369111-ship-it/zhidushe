@@ -706,14 +706,14 @@
 
                             <!-- 广播级 AI 音频听书播放器模拟条 -->
                             <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-stone-200 shadow-2xs">
-                                <div class="flex items-center justify-between gap-3 mb-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
                                     <div class="flex items-center gap-3">
                                         <button id="audioPlayBtn" onclick="toggleAudioPlay()" class="w-10 h-10 rounded-full bg-ink hover:bg-amberGold text-paper flex items-center justify-center transition-colors shrink-0 cursor-pointer">
                                             <i id="audioPlayIcon" data-lucide="play" class="w-4 h-4 ml-0.5"></i>
                                         </button>
                                         <div>
                                             <div class="flex items-center gap-2">
-                                                <span class="text-xs font-bold text-ink">AI 双人深度精讲音频</span>
+                                                <span id="audioSpeakerBadge" class="text-xs font-bold text-ink">AI 主播 · 沉稳男声</span>
                                                 <div id="audioWave" class="flex items-end gap-0.5 h-4 wave-paused">
                                                     <span class="wave-bar" style="animation-delay: 0.1s"></span>
                                                     <span class="wave-bar" style="animation-delay: 0.3s"></span>
@@ -721,12 +721,30 @@
                                                     <span class="wave-bar" style="animation-delay: 0.4s"></span>
                                                 </div>
                                             </div>
-                                            <p class="text-[11px] text-inkMuted">主播：林深 & 瑾瑜 · 提炼全书核心逻辑</p>
+                                            <p id="audioCurrentLineHint" class="text-[11px] text-inkMuted line-clamp-1 max-w-[220px] sm:max-w-xs">主播：林深 & 瑾瑜 · 智能断句自然韵律</p>
                                         </div>
                                     </div>
-                                    <button id="audioSpeedBtn" onclick="cycleAudioSpeed()" class="px-2.5 py-1 rounded-md bg-paper border border-stone-200 text-xs font-semibold text-ink hover:border-ink cursor-pointer">
-                                        1.0x
-                                    </button>
+                                    <div class="flex items-center gap-1.5">
+                                        <select id="audioVoiceStyleSelect" onchange="changeVoiceStyle(this.value)" title="选择拟真主播声线或真人音源"
+                                            class="px-2 py-1 rounded-md bg-paper border border-stone-200 text-[11px] font-medium text-ink hover:border-ink cursor-pointer">
+                                            <option value="gemini-kore">Gemini 音色 · Kore (知性温润)</option>
+                                            <option value="gemini-puck">Gemini 音色 · Puck (沉稳清朗)</option>
+                                            <option value="real-human">真人主播录音 (MP3/本地音频)</option>
+                                            <option value="dialogue">双人交替对谈 (本地拟真)</option>
+                                        </select>
+                                        <button id="audioSpeedBtn" onclick="cycleAudioSpeed()" class="px-2.5 py-1 rounded-md bg-paper border border-stone-200 text-xs font-semibold text-ink hover:border-ink cursor-pointer">
+                                            1.0x
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- 真人音频链接/本地录音上传栏（选择真人主播录音时显示） -->
+                                <div id="realHumanAudioBar" class="hidden mb-2.5 p-2.5 rounded-lg bg-amber-50/70 border border-amber-200/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 text-[11px]">
+                                    <input type="text" id="realAudioUrlInput" placeholder="粘贴真人录音 MP3 链接，或上传本地音频..."
+                                        class="flex-1 px-2.5 py-1 rounded bg-white border border-stone-300 text-ink focus:outline-none" />
+                                    <label class="px-2.5 py-1 rounded bg-ink text-paper font-medium cursor-pointer text-center shrink-0">
+                                        上传真人录音
+                                        <input type="file" id="realAudioFileInput" accept="audio/*" onchange="handleRealAudioFileUpload(event)" class="hidden" />
+                                    </label>
                                 </div>
                                 <!-- 进度条 -->
                                 <div class="flex items-center gap-2.5 text-[11px] text-inkMuted font-mono">
@@ -1049,9 +1067,28 @@
             </div>
 
             <!-- 书架统计与筛选栏 -->
-            <div class="px-6 py-3 bg-paperDark/60 border-b border-borderWarm flex items-center justify-between text-xs">
-                <span class="text-inkMuted">共收藏 <strong id="drawerShelfTotal" class="text-ink">0</strong> 本精读典籍</span>
-                <button onclick="clearBookshelf()" class="text-stone-400 hover:text-rose-600 transition-colors cursor-pointer">清空书架</button>
+            <div class="px-6 py-3 bg-paperDark/60 border-b border-borderWarm space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-inkMuted">共收藏 <strong id="drawerShelfTotal" class="text-ink">0</strong> 本精读典籍</span>
+                    <button onclick="clearBookshelf()" class="text-stone-400 hover:text-rose-600 transition-colors cursor-pointer">清空书架</button>
+                </div>
+                <div class="relative">
+                    <input
+                        type="text"
+                        id="shelfSearchInput"
+                        oninput="updateBookshelfUI()"
+                        placeholder="搜索书架中的书名、作者或分类..."
+                        class="w-full pl-8 pr-7 py-1.5 rounded-lg bg-white border border-stone-300 text-xs text-ink placeholder:text-stone-400 focus:outline-none focus:border-ink"
+                    />
+                    <span class="absolute left-2.5 top-1.5 text-stone-400">🔍</span>
+                    <button
+                        id="clearShelfSearchBtn"
+                        type="button"
+                        onclick="clearShelfSearch()"
+                        title="清除搜索词"
+                        class="hidden absolute right-2 top-1.5 text-stone-400 hover:text-ink cursor-pointer"
+                    >✕</button>
+                </div>
             </div>
 
             <!-- 书架列表内容区 -->
@@ -1663,9 +1700,16 @@
             freeCustomAiUsed: 0,
             lastCustomResultText: '',
             audioPlaying: false,
+            audioSpeed: 0.85,
             audioSeconds: 0,
             audioTotalSeconds: 860,
-            audioSpeed: 1.0,
+            audioVoiceStyle: 'gemini-kore',
+            realAudioUrl: '',
+            realAudioObjectUrl: '',
+            htmlAudioPlayer: null,
+            speechQueue: [],
+            speechIndex: 0,
+            speechPauseTimer: null,
             audioInterval: null,
             bookshelf: [],
             profile: {
@@ -1676,77 +1720,320 @@
         };
 
         // ==========================================
-        // 3. 页面初始化与事件绑定
+        // 6. 音频听书播放器（Gemini语音接口 + 真人录音播放 + 拟真本地语音兜底）
         // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
-            loadBookshelfFromStorage();
-            loadProfileFromStorage();
-            lucide.createIcons();
-            renderBooksGrid();
-            updateMembershipUI();
-            updateBookshelfUI();
-            updateProfileUI();
-            setupSearchAndFilters();
-
-            // 预加载浏览器语音列表
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.getVoices();
-                window.speechSynthesis.onvoiceschanged = () => {
-                    window.speechSynthesis.getVoices();
+        function getOrCreateHtmlAudio() {
+            if (!appState.htmlAudioPlayer) {
+                const audio = new Audio();
+                audio.preload = 'metadata';
+                audio.ontimeupdate = () => {
+                    if (!audio.duration || isNaN(audio.duration)) return;
+                    appState.audioSeconds = Math.floor(audio.currentTime);
+                    appState.audioTotalSeconds = Math.floor(audio.duration);
+                    updateAudioUI();
                 };
+                audio.onended = () => {
+                    appState.audioSeconds = 0;
+                    updateAudioUI();
+                    stopAudioPlay();
+                };
+                audio.onerror = () => {
+                    showToast('真人音频加载失败，已自动切换为 Gemini/拟真语音播报。', 'warning');
+                    stopAudioPlay();
+                    appState.audioVoiceStyle = 'gemini-kore';
+                    document.getElementById('audioVoiceStyleSelect').value = 'gemini-kore';
+                    toggleAudioPlay();
+                };
+                appState.htmlAudioPlayer = audio;
             }
-        });
+            return appState.htmlAudioPlayer;
+        }
 
-        function setupSearchAndFilters() {
-            // 分类筛选标签
-            document.querySelectorAll('.cat-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.cat-btn').forEach(b => {
-                        b.className = 'cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 bg-white text-stone-600 border border-stone-200 hover:border-ink cursor-pointer';
-                    });
-                    btn.className = 'cat-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 bg-ink text-paper shadow-2xs cursor-pointer';
-                    appState.selectedCategory = btn.getAttribute('data-cat');
-                    renderBooksGrid();
-                });
+        function handleRealAudioFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (appState.realAudioObjectUrl) {
+                URL.revokeObjectURL(appState.realAudioObjectUrl);
+            }
+            const objectUrl = URL.createObjectURL(file);
+            appState.realAudioObjectUrl = objectUrl;
+            appState.realAudioUrl = objectUrl;
+            document.getElementById('realAudioUrlInput').value = file.name;
+            showToast(`已载入真人录音文件：${file.name}`, 'success');
+            if (appState.audioPlaying) {
+                stopAudioPlay();
+                toggleAudioPlay();
+            }
+        }
+
+        async function playGeminiNativeAudio(book, voiceName = 'Kore') {
+            const hintEl = document.getElementById('audioCurrentLineHint');
+            if (hintEl) hintEl.textContent = `正在请求 Gemini (${voiceName}) 原生语音合成...`;
+
+            if (!GEMINI_API_KEY) {
+                throw new Error('未配置 GEMINI_API_KEY，使用本地拟真语音播报');
+            }
+
+            const prompt = `请用自然、温润、富有表现力的中文播客语气朗读以下书籍精读摘要：\n《${book.title}》（${book.author}）。核心主旨：${book.bigIdea}。成书背景：${book.background}。试读精华：${book.chapter1Content}`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseModalities: ['AUDIO'],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName }
+                            }
+                        }
+                    }
+                })
             });
 
-            // 桌面端与移动端搜索框同步联动
-            const desktopInput = document.getElementById('searchInputDesktop');
-            const mobileInput = document.getElementById('searchInputMobile');
-            const clearDesktop = document.getElementById('clearSearchDesktop');
+            if (!res.ok) throw new Error(`Gemini Audio HTTP ${res.status}`);
+            const data = await res.json();
+            const inlineData = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData;
+            if (!inlineData?.data) throw new Error('Gemini 未返回音频流');
 
-            let searchDebounce = null;
-            const handleSearchInput = (val) => {
-                appState.searchQuery = val.trim();
-                if (desktopInput && desktopInput.value !== val) desktopInput.value = val;
-                if (mobileInput && mobileInput.value !== val) mobileInput.value = val;
-                if (clearDesktop) {
-                    clearDesktop.classList.toggle('hidden', !val);
-                }
-                renderBooksGrid();
+            const mimeType = inlineData.mimeType || 'audio/wav';
+            const audioSrc = `data:${mimeType};base64,${inlineData.data}`;
+            const player = getOrCreateHtmlAudio();
+            player.src = audioSrc;
+            player.playbackRate = appState.audioSpeed;
+            await player.play();
+            if (hintEl) hintEl.textContent = `🔊 Gemini 原生声线 (${voiceName}) 正在播报《${book.title}》`;
+        }
 
-                clearTimeout(searchDebounce);
-                if (val.trim().length >= 2) {
-                    searchDebounce = setTimeout(() => {
-                        const localMatches = getFilteredBooks();
-                        if (localMatches.length === 0) {
-                            searchGlobalBooks(val.trim());
+        function changeVoiceStyle(style) {
+            appState.audioVoiceStyle = style;
+            const badge = document.getElementById('audioSpeakerBadge');
+            const humanBar = document.getElementById('realHumanAudioBar');
+
+            if (humanBar) {
+                if (style === 'real-human') humanBar.classList.remove('hidden');
+                else humanBar.classList.add('hidden');
+            }
+
+            if (badge) {
+                if (style === 'gemini-puck') badge.textContent = 'Gemini 音色 · Puck';
+                else if (style === 'real-human') badge.textContent = '真人主播 · 原声录音';
+                else if (style === 'dialogue') badge.textContent = 'AI 主播 · 双人交替对谈';
+                else badge.textContent = 'Gemini 音色 · Kore';
+            }
+            if (appState.audioPlaying) {
+                stopAudioPlay(true);
+                toggleAudioPlay();
+            }
+        }
+
+        function buildBookSpeechSegments(book) {
+            if (!book) return [];
+            const isUnlocked = book.isFree || appState.isPro;
+            const rawParts = [];
+
+            const pushSoftly = (speaker, text) => {
+                if (!text) return;
+                // 按逗号、分号、顿号、句号、问号、叹号拆分为柔和短语，避免长句一口气读完的紧绷感
+                const chunks = text
+                    .split(/([，。；；！？、：:])/g)
+                    .reduce((acc, cur) => {
+                        if (!cur) return acc;
+                        if (/^[，。；；！？、：:]$/.test(cur) && acc.length > 0) {
+                            acc[acc.length - 1] += cur;
+                        } else {
+                            const trimmed = cur.trim();
+                            if (trimmed) acc.push(trimmed);
                         }
-                    }, 600);
-                }
+                        return acc;
+                    }, []);
+
+                chunks.forEach((chunk, idx) => {
+                    const isClausePause = /[，、：:]$/.test(chunk) && !/[。！？]$/.test(chunk);
+                    const pauseMs = /[。！？]$/.test(chunk) ? 560 : (isClausePause ? 260 : 320);
+                    rawParts.push({
+                        speaker,
+                        text: chunk,
+                        pauseMs: idx === chunks.length - 1 ? pauseMs + 180 : pauseMs
+                    });
+                });
             };
 
-            if (desktopInput) {
-                desktopInput.addEventListener('input', (e) => handleSearchInput(e.target.value));
-            }
-            if (mobileInput) {
-                mobileInput.addEventListener('input', (e) => handleSearchInput(e.target.value));
-            }
-            if (clearDesktop) {
-                clearDesktop.addEventListener('click', () => {
-                    handleSearchInput('');
-                    document.getElementById('openLibrarySection').classList.add('hidden');
+            pushSoftly('AI 主播 · 温润男声', `欢迎来到智读社。今天为您轻声解读，《${book.title}》，作者是${book.author}。`);
+            pushSoftly('AI 主播 · 柔声女声', `全书的核心主旨是：${book.bigIdea}`);
+            pushSoftly('AI 主播 · 温润男声', `聊聊成书背景：${book.background}`);
+            pushSoftly('AI 主播 · 柔声女声', `先看试读精华，${book.chapter1Title}。${book.chapter1Content}`);
+
+            if (isUnlocked && Array.isArray(book.models) && book.models.length > 0) {
+                pushSoftly('AI 主播 · 温润男声', '接下来，我们一起慢慢拆解全书五大核心思维模型。');
+                book.models.forEach((m, i) => {
+                    const speaker = (appState.audioVoiceStyle === 'dialogue' && i % 2 === 1) ? 'AI 主播 · 柔声女声' : 'AI 主播 · 温润男声';
+                    pushSoftly(speaker, `${m.name}。${m.desc}`);
                 });
+            } else {
+                pushSoftly('AI 主播 · 柔声女声', '以上是免费试读部分，升级智读 Pro 会员即可继续收听完整五大核心模型。');
+            }
+            return rawParts;
+        }
+
+        function speakSegmentAt(idx) {
+            if (!appState.audioPlaying || !('speechSynthesis' in window)) return;
+            if (!appState.speechQueue || idx >= appState.speechQueue.length) {
+                appState.audioSeconds = 0;
+                updateAudioUI();
+                stopAudioPlay();
+                return;
+            }
+
+            appState.speechIndex = idx;
+            const seg = appState.speechQueue[idx];
+            const hintEl = document.getElementById('audioCurrentLineHint');
+            if (hintEl && seg) {
+                hintEl.textContent = `${seg.speaker}：${seg.text}`;
+            }
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(seg.text);
+            utterance.lang = 'zh-CN';
+            // 柔和语速与克制音高，减少机械腔与突兀感
+            utterance.rate = Math.max(0.62, Number((appState.audioSpeed * 0.88).toFixed(2)));
+            const isSoftFemale = seg.speaker.includes('女声');
+            utterance.pitch = isSoftFemale ? 0.98 : 0.88;
+
+            const voices = window.speechSynthesis.getVoices();
+            const preferredNames = ['Ting-Ting', 'Mei-Jia', 'Xiaoxiao', 'Yaoyao', 'Google 普通话（中国大陆）', 'Google'];
+            const zhVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('zh'));
+            const softVoice = zhVoices.find(v => preferredNames.some(name => v.name.includes(name))) || zhVoices[0];
+            if (softVoice) utterance.voice = softVoice;
+
+            utterance.onend = () => {
+                if (!appState.audioPlaying) return;
+                const waitTime = seg.pauseMs || 360;
+                appState.speechPauseTimer = setTimeout(() => {
+                    speakSegmentAt(appState.speechIndex + 1);
+                }, waitTime);
+            };
+            utterance.onerror = () => {};
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        async function toggleAudioPlay() {
+            if (appState.audioPlaying) {
+                stopAudioPlay();
+            } else {
+                appState.audioPlaying = true;
+                document.getElementById('audioWave').classList.remove('wave-paused');
+                document.getElementById('audioPlayIcon').setAttribute('data-lucide', 'pause');
+                lucide.createIcons();
+
+                const style = appState.audioVoiceStyle;
+                const book = appState.activeBook;
+
+                // 1. 真人主播录音模式（支持上传本地音频或粘贴 MP3 链接）
+                if (style === 'real-human') {
+                    const urlInputVal = (document.getElementById('realAudioUrlInput')?.value || '').trim();
+                    const playableUrl = (urlInputVal && !urlInputVal.includes(' ')) ? urlInputVal : (appState.realAudioUrl || book?.humanAudioUrl || '');
+                    if (playableUrl) {
+                        const player = getOrCreateHtmlAudio();
+                        player.src = playableUrl;
+                        player.playbackRate = appState.audioSpeed;
+                        document.getElementById('audioCurrentLineHint').textContent = '🔊 正在播放真人主播原声录音...';
+                        try {
+                            await player.play();
+                            showToast(`正在播放真人录音：《${book.title}》`, 'success');
+                            return;
+                        } catch (e) {
+                            showToast('无法自动播放外部音频，已为您切换为拟真语音播报。', 'warning');
+                        }
+                    } else {
+                        showToast('请上传本地真人录音或填入 MP3 链接，暂以拟真语音试听。', 'info');
+                    }
+                }
+
+                // 2. Gemini 语音模式（接入 Gemini 音频输出接口，无密钥时自动降级至高拟真本地声线）
+                if (style === 'gemini-kore' || style === 'gemini-puck') {
+                    const voiceName = style === 'gemini-puck' ? 'Puck' : 'Kore';
+                    try {
+                        await playGeminiNativeAudio(book, voiceName);
+                        showToast(`已启用 Gemini (${voiceName}) 语音播报`, 'success');
+                        return;
+                    } catch (err) {
+                        // 自动降级到本地拟真分句语音引擎
+                    }
+                }
+
+                if ('speechSynthesis' in window) {
+                    if (!appState.speechQueue || appState.speechQueue.length === 0 || appState.speechIndex === 0) {
+                        appState.speechQueue = buildBookSpeechSegments(book);
+                        appState.speechIndex = 0;
+                    }
+                    speakSegmentAt(appState.speechIndex);
+                    showToast(`开始拟真语音精讲：《${book.title}》`, 'info');
+                } else {
+                    showToast('当前浏览器不支持原生语音合成，已为您开启静音文字精读模式。', 'warning');
+                }
+
+                if (appState.audioInterval) clearInterval(appState.audioInterval);
+                appState.audioInterval = setInterval(() => {
+                    appState.audioSeconds += 1;
+                    if (appState.audioSeconds >= appState.audioTotalSeconds) {
+                        appState.audioSeconds = 0;
+                        stopAudioPlay();
+                    }
+                    updateAudioUI();
+                }, 1000 / appState.audioSpeed);
+            }
+        }
+
+        function stopAudioPlay(keepPosition = false) {
+            appState.audioPlaying = false;
+            clearTimeout(appState.speechPauseTimer);
+            if (!keepPosition) {
+                appState.speechIndex = 0;
+            }
+            if (appState.audioInterval) clearInterval(appState.audioInterval);
+            if (appState.htmlAudioPlayer) {
+                try {
+                    appState.htmlAudioPlayer.pause();
+                } catch (e) {}
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            const wave = document.getElementById('audioWave');
+            const icon = document.getElementById('audioPlayIcon');
+            const hintEl = document.getElementById('audioCurrentLineHint');
+            if (wave) wave.classList.add('wave-paused');
+            if (icon) {
+                icon.setAttribute('data-lucide', 'play');
+                lucide.createIcons();
+            }
+            if (hintEl && !keepPosition) {
+                hintEl.textContent = '支持 Gemini 音色 / 真人录音 / 双人拟真播报';
+            }
+        }
+
+        function cycleAudioSpeed() {
+            const speeds = [0.75, 0.85, 1.0, 1.25];
+            const nextIdx = (speeds.indexOf(appState.audioSpeed) + 1) % speeds.length;
+            appState.audioSpeed = speeds[nextIdx];
+            document.getElementById('audioSpeedBtn').textContent = appState.audioSpeed.toFixed(2).replace(/\.?0+$/, '') + 'x';
+            if (appState.htmlAudioPlayer) {
+                appState.htmlAudioPlayer.playbackRate = appState.audioSpeed;
+            }
+            
+            if (appState.audioPlaying && appState.audioVoiceStyle !== 'real-human') {
+                const curIdx = appState.speechIndex;
+                stopAudioPlay(true);
+                appState.audioPlaying = true;
+                appState.speechIndex = curIdx;
+                document.getElementById('audioWave').classList.remove('wave-paused');
+                document.getElementById('audioPlayIcon').setAttribute('data-lucide', 'pause');
+                lucide.createIcons();
+                speakSegmentAt(appState.speechIndex);
             }
         }
 
@@ -2143,8 +2430,8 @@
             const script = buildBookSpeechScript(appState.activeBook);
             const utterance = new SpeechSynthesisUtterance(script);
             utterance.lang = 'zh-CN';
-            utterance.rate = appState.audioSpeed;
-            utterance.pitch = 1.0;
+            utterance.rate = Math.max(0.65, Number((appState.audioSpeed * 0.92).toFixed(2)));
+            utterance.pitch = 0.98;
 
             const voices = window.speechSynthesis.getVoices();
             const zhVoice = voices.find(v => v.lang.includes('zh-CN') && (v.name.includes('Xiaoxiao') || v.name.includes('Yunxi') || v.name.includes('Google') || v.name.includes('Microsoft')))
@@ -2903,9 +3190,101 @@
         }
 
         function openBookshelfDrawer() {
+            const searchInput = document.getElementById('shelfSearchInput');
+            if (searchInput) searchInput.value = '';
             updateBookshelfUI();
             document.getElementById('bookshelfDrawer').classList.remove('hidden');
             lucide.createIcons();
+        }
+
+        function closeBookshelfDrawer() {
+            document.getElementById('bookshelfDrawer').classList.add('hidden');
+        }
+
+        function clearShelfSearch() {
+            const searchInput = document.getElementById('shelfSearchInput');
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
+            updateBookshelfUI();
+        }
+
+        function updateBookshelfUI() {
+            const badge = document.getElementById('shelfCountBadge');
+            const totalEl = document.getElementById('drawerShelfTotal');
+            const listEl = document.getElementById('bookshelfListContainer');
+            const searchInput = document.getElementById('shelfSearchInput');
+            const clearBtn = document.getElementById('clearShelfSearchBtn');
+            const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+            if (clearBtn) {
+                if (keyword) clearBtn.classList.remove('hidden');
+                else clearBtn.classList.add('hidden');
+            }
+
+            if (badge) badge.textContent = appState.bookshelf.length;
+            if (totalEl) totalEl.textContent = appState.bookshelf.length;
+            if (!listEl) return;
+
+            if (appState.bookshelf.length === 0) {
+                listEl.innerHTML = `
+                    <div class="py-12 text-center text-xs text-inkMuted bg-white rounded-2xl border border-stone-200">
+                        <p class="font-serif font-bold text-sm text-ink mb-1">我的书架还是空的</p>
+                        <p>点击任意书籍卡片右上角书签或详情页「加入书架」即可收藏。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const matchedItems = appState.bookshelf.filter(item => {
+                const book = BOOKS_DATA.find(b => b.id === item.id);
+                if (!book) return false;
+                if (!keyword) return true;
+                return (
+                    book.title.toLowerCase().includes(keyword) ||
+                    book.author.toLowerCase().includes(keyword) ||
+                    book.category.toLowerCase().includes(keyword) ||
+                    (book.bigIdea && book.bigIdea.toLowerCase().includes(keyword))
+                );
+            });
+
+            if (matchedItems.length === 0) {
+                listEl.innerHTML = `
+                    <div class="py-10 text-center text-xs text-inkMuted bg-white rounded-2xl border border-stone-200 space-y-2">
+                        <p class="font-serif font-bold text-sm text-ink">书架中未找到匹配「${escapeHtml(keyword)}」的书籍</p>
+                        <button onclick="clearShelfSearch()" class="px-3 py-1 rounded-lg bg-paper border border-stone-300 text-ink hover:border-ink cursor-pointer">重置搜索</button>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = matchedItems.map(item => {
+                const book = BOOKS_DATA.find(b => b.id === item.id);
+                if (!book) return '';
+                return `
+                    <div class="p-4 rounded-xl bg-white border border-stone-200 flex items-center justify-between gap-3 shadow-2xs">
+                        <div onclick="closeBookshelfDrawer(); openBookModal('${book.id}');" class="flex-1 min-w-0 cursor-pointer">
+                            <div class="font-serif font-bold text-sm text-ink truncate hover:text-amberGold">${escapeHtml(book.title)}</div>
+                            <div class="text-xs text-inkMuted truncate mt-0.5">${escapeHtml(book.author)} · ${escapeHtml(book.category)}</div>
+                            <div class="text-[10px] text-stone-400 mt-1">加入时间：${escapeHtml(item.addedAt || '')}</div>
+                        </div>
+                        <button onclick="toggleBookInShelfById('${book.id}')" class="px-2.5 py-1 rounded-lg border border-stone-200 hover:border-rose-300 hover:text-rose-600 text-xs text-stone-500 cursor-pointer">
+                            移除
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearBookshelf() {
+            if (appState.bookshelf.length === 0) return;
+            appState.bookshelf = [];
+            saveBookshelfToStorage();
+            updateBookshelfUI();
+            renderBooksGrid();
+            updateModalShelfButton();
+            showToast('已清空我的书架', 'info');
         }
 
         // ==========================================
@@ -3063,6 +3442,62 @@
             };
             reader.readAsText(file);
             event.target.value = '';
+        }
+
+        // ==========================================
+        // 12. 分类筛选、搜索输入与页面初始化
+        // ==========================================
+        function bindEvents() {
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const cat = btn.getAttribute('data-cat') || 'all';
+                    appState.selectedCategory = cat;
+                    document.querySelectorAll('.cat-btn').forEach(b => {
+                        b.className = 'cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 bg-white text-stone-600 border border-stone-200 hover:border-ink cursor-pointer';
+                    });
+                    btn.className = 'cat-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 bg-ink text-paper shadow-2xs cursor-pointer';
+                    renderBooksGrid();
+                });
+            });
+
+            const desktopInput = document.getElementById('searchInputDesktop');
+            const mobileInput = document.getElementById('searchInputMobile');
+            const clearBtn = document.getElementById('clearSearchDesktop');
+
+            const onSearchChange = (val) => {
+                appState.searchQuery = val.trim();
+                if (clearBtn) {
+                    if (appState.searchQuery) clearBtn.classList.remove('hidden');
+                    else clearBtn.classList.add('hidden');
+                }
+                renderBooksGrid();
+            };
+
+            if (desktopInput) desktopInput.addEventListener('input', e => onSearchChange(e.target.value));
+            if (mobileInput) mobileInput.addEventListener('input', e => onSearchChange(e.target.value));
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    if (desktopInput) desktopInput.value = '';
+                    onSearchChange('');
+                });
+            }
+        }
+
+        function initApp() {
+            loadBookshelfFromStorage();
+            loadProfileFromStorage();
+            bindEvents();
+            updateMembershipUI();
+            updateBookshelfUI();
+            updateProfileUI();
+            renderBooksGrid();
+            lucide.createIcons();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
         }
     </script>
 </body>

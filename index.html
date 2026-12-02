@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@500;600;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <!-- 引入 Lucide 图标库 -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
+
     <script>
         tailwind.config = {
             theme: {
@@ -49,7 +49,7 @@
             font-family: 'Noto Sans SC', 'Inter', sans-serif;
             overflow-x: hidden;
         }
-        
+
         /* 自定义滚动条 */
         ::-webkit-scrollbar {
             width: 6px;
@@ -69,7 +69,7 @@
         /* 纯CSS实体精装书封脊线与光影质感 */
         .book-cover-spine {
             position: relative;
-            box-shadow: 
+            box-shadow:
                 -4px 0 8px rgba(0,0,0,0.08) inset,
                 4px 0 12px rgba(255,255,255,0.2) inset,
                 0 12px 24px -6px rgba(24, 24, 27, 0.15),
@@ -78,7 +78,7 @@
         }
         .book-card:hover .book-cover-spine {
             transform: translateY(-4px) rotateY(-4deg);
-            box-shadow: 
+            box-shadow:
                 -4px 0 8px rgba(0,0,0,0.12) inset,
                 0 20px 32px -8px rgba(24, 24, 27, 0.22);
         }
@@ -130,15 +130,11 @@
                 <!-- 品牌 Logo -->
                 <a href="#" class="flex items-center gap-2.5 shrink-0 group">
                     <div class="w-10 h-10 rounded-xl bg-ink text-paper flex items-center justify-center shadow-sm group-hover:bg-amberGold transition-colors relative overflow-hidden border border-stone-800">
-                        <!-- 智读社专属定制品牌 SVG Logo（典籍+智慧之光+书签） -->
+                        <!-- 智读社专属定制品牌 SVG Logo -->
                         <svg class="w-6 h-6 text-amber-400 group-hover:text-white transition-colors" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- 左书页 -->
                             <path d="M5 8.5C5 7.67157 5.67157 7 6.5 7H14.5C15.3284 7 16 7.67157 16 8.5V24.5C16 23.6716 15.3284 23 14.5 23H6.5C5.67157 23 5 22.3284 5 21.5V8.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                            <!-- 右书页 -->
                             <path d="M27 8.5C27 7.67157 26.3284 7 25.5 7H17.5C16.6716 7 16 7.67157 16 8.5V24.5C16 23.6716 16.6716 23 17.5 23H25.5C26.3284 23 27 22.3284 27 21.5V8.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                            <!-- 顶部 AI 智慧星芒 -->
                             <path d="M16 2L17.1 4.9L20 6L17.1 7.1L16 10L14.9 7.1L12 6L14.9 4.9L16 2Z" fill="#FBBF24"/>
-                            <!-- 书页文字纹理线 -->
                             <path d="M8.5 12H12.5M8.5 15.5H12.5M19.5 12H23.5M19.5 15.5H23.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
                         </svg>
                     </div>
@@ -154,13 +150,13 @@
                 <!-- 实时搜索框 (桌面端) -->
                 <div class="hidden md:flex flex-1 max-w-md mx-4 relative">
                     <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input 
-                        type="text" 
+                    <input
+                        type="text"
                         id="searchInputDesktop"
-                        placeholder="搜索书名、作者或核心模型（如：达利欧、反脆弱、第一性原理）..." 
+                        placeholder="搜索书名、作者或核心模型（如：达利欧、反脆弱、第一性原理）..."
                         class="w-full pl-10 pr-8 py-2 bg-white/80 border border-stone-300/80 rounded-full text-sm text-ink placeholder:text-stone-400 focus:outline-none focus:border-ink focus:bg-white transition-all shadow-2xs"
                     >
-                    <button id="clearSearchDesktop" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-ink">
+                    <button id="clearSearchDesktop" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-ink cursor-pointer">
                         <i data-lucide="x" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
@@ -168,7 +164,7 @@
                 <!-- 会员状态模拟器 & 升级 CTA -->
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                     <!-- 我的书架入口按钮 -->
-                    <button 
+                    <button
                         id="myBookshelfNavBtn"
                         onclick="openBookshelfDrawer()"
                         title="查看我收藏与正在精读的书籍"
@@ -180,7 +176,7 @@
                     </button>
 
                     <!-- 个人中心入口按钮 -->
-                    <button 
+                    <button
                         id="profileCenterNavBtn"
                         onclick="openProfileModal()"
                         title="查看会员权益、支付凭证记录与账号设置"
@@ -190,8 +186,8 @@
                         <span id="navProfileName" class="hidden sm:inline">个人中心</span>
                     </button>
 
-                    <!-- 会员状态一键切换器（用于演示商业闭环） -->
-                    <button 
+                    <!-- 会员状态一键切换器 -->
+                    <button
                         id="membershipToggleBtn"
                         onclick="toggleMembershipTier()"
                         title="点击一键模拟切换免费版与Pro会员权限"
@@ -203,7 +199,7 @@
                     </button>
 
                     <!-- 升级会员 / Pro 徽章 CTA -->
-                    <button 
+                    <button
                         id="navUpgradeBtn"
                         onclick="scrollToPricing()"
                         class="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-ink hover:bg-amberGold text-paper text-xs sm:text-sm font-medium transition-colors shadow-sm cursor-pointer"
@@ -217,10 +213,10 @@
             <!-- 移动端搜索框 -->
             <div class="pb-3 md:hidden relative">
                 <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
-                <input 
-                    type="text" 
+                <input
+                    type="text"
                     id="searchInputMobile"
-                    placeholder="搜索书名、作者或核心思想..." 
+                    placeholder="搜索书名、作者或核心思想..."
                     class="w-full pl-9 pr-4 py-2 bg-white border border-stone-300 rounded-full text-sm text-ink focus:outline-none focus:border-ink"
                 >
             </div>
@@ -265,13 +261,13 @@
                 <!-- 输入与快捷示例 -->
                 <div class="space-y-3">
                     <div class="flex flex-col sm:flex-row gap-3">
-                        <input 
-                            type="text" 
+                        <input
+                            type="text"
                             id="customBookInput"
-                            placeholder="例如：《埃隆·马斯克传》、《思考的技术》或粘贴一段长文大纲..." 
+                            placeholder="例如：《埃隆·马斯克传》、《思考的技术》或粘贴一段长文大纲..."
                             class="flex-1 px-4 py-3 rounded-xl bg-paper border border-stone-300 text-sm text-ink placeholder:text-stone-400 focus:outline-none focus:border-ink focus:bg-white transition-all"
                         >
-                        <button 
+                        <button
                             id="generateSummaryBtn"
                             onclick="handleGenerateCustomSummary()"
                             class="px-6 py-3 rounded-xl bg-ink hover:bg-amberGold text-paper font-medium text-sm flex items-center justify-center gap-2 transition-all shadow-sm shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
@@ -301,7 +297,7 @@
                 </div>
 
                 <!-- AI 生成结果卡片 -->
-                <div id="customAiResult" class="hidden mt-6 pt-6 border-t border-stone-200 animate-fadeIn">
+                <div id="customAiResult" class="hidden mt-6 pt-6 border-t border-stone-200">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2">
                             <span class="px-2 py-0.5 rounded bg-amber-100 text-amberGold text-xs font-bold">AI 实时精读报告</span>
@@ -357,7 +353,7 @@
             <!-- 分类筛选胶囊按钮 -->
             <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                 <button data-cat="all" class="cat-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 bg-ink text-paper shadow-2xs cursor-pointer">
-                    全部精选 (16)
+                    全部精选 (13)
                 </button>
                 <button data-cat="商业与战略" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 bg-white text-stone-600 border border-stone-200 hover:border-ink cursor-pointer">
                     商业与战略
@@ -377,7 +373,7 @@
             </div>
         </div>
 
-        <!-- 全球公开书库（Open Library API）实时联动检索栏 -->
+        <!-- 全球公开书库（Google Books + Open Library）实时联动检索栏 -->
         <div class="mb-8 p-4 sm:p-5 rounded-2xl bg-white border border-stone-200/90 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
             <div class="flex items-start sm:items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-navy/10 text-navy flex items-center justify-center shrink-0">
@@ -392,14 +388,14 @@
                 </div>
             </div>
             <div class="flex gap-2 shrink-0">
-                <input 
-                    type="text" 
+                <input
+                    type="text"
                     id="openLibraryQueryInput"
                     onkeydown="if(event.key==='Enter') searchGlobalBooks()"
-                    placeholder="搜全网书籍（如：三体、百年孤独、纳瓦尔）..." 
+                    placeholder="搜全网书籍（如：三体、百年孤独、纳瓦尔）..."
                     class="w-full md:w-64 px-3.5 py-2 rounded-xl bg-paper border border-stone-300 text-xs sm:text-sm text-ink focus:outline-none focus:border-ink"
                 >
-                <button 
+                <button
                     id="openLibrarySearchBtn"
                     onclick="searchGlobalBooks()"
                     class="px-4 py-2 rounded-xl bg-navy hover:bg-slate-800 text-paper text-xs sm:text-sm font-medium transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer"
@@ -454,7 +450,7 @@
 
                 <!-- 按年付费 / 按月付费 切换开关 -->
                 <div class="inline-flex items-center p-1.5 rounded-full bg-white border border-stone-200 shadow-2xs">
-                    <button 
+                    <button
                         id="billingYearlyBtn"
                         onclick="setBillingCycle('yearly')"
                         class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-ink text-paper cursor-pointer flex items-center gap-1.5"
@@ -462,7 +458,7 @@
                         <span>按年付费</span>
                         <span class="px-1.5 py-0.5 rounded-full bg-amberGold text-white text-[10px]">立省 35%</span>
                     </button>
-                    <button 
+                    <button
                         id="billingMonthlyBtn"
                         onclick="setBillingCycle('monthly')"
                         class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all text-stone-600 hover:text-ink cursor-pointer"
@@ -474,17 +470,16 @@
 
             <!-- 三级阶梯定价卡片 -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-6xl mx-auto items-stretch">
-                
-                    <!-- 快捷话题标签 -->
-                    <div class="flex flex-wrap items-center gap-2 text-xs text-inkMuted">
-                        <span>热门拆解推荐：</span>
-                        <button onclick="fillCustomPrompt('《金钱心理学》摩根·豪泽尔')" class="px-2.5 py-1 rounded-md bg-paper hover:bg-stone-200/70 text-stone-700 transition-colors cursor-pointer">《金钱心理学》</button>
-                        <button onclick="fillCustomPrompt('《第一性原理》企业战略与底层创新')" class="px-2.5 py-1 rounded-md bg-paper hover:bg-stone-200/70 text-stone-700 transition-colors cursor-pointer">《第一性原理》</button>
-                        <button onclick="fillCustomPrompt('《置身事内》中国政府与经济发展')" class="px-2.5 py-1 rounded-md bg-paper hover:bg-stone-200/70 text-stone-700 transition-colors cursor-pointer">《置身事内》</button>
-                        <button onclick="fillCustomPrompt('《掌控习惯》微习惯复利法则')" class="px-2.5 py-1 rounded-md bg-paper hover:bg-stone-200/70 text-stone-700 transition-colors cursor-pointer">《掌控习惯》</button>
-                    </div>
+
+                <!-- 方案 1: 免费体验版 -->
+                <div class="bg-white rounded-2xl border border-stone-200 p-7 sm:p-8 flex flex-col justify-between shadow-2xs">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="font-serif font-bold text-xl text-ink">免费体验版</span>
+                            <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 text-xs font-medium">Starter</span>
+                        </div>
                         <p class="text-xs text-inkMuted mb-6">适合初识智读社、体验结构化精读的轻度读者</p>
-                        
+
                         <div class="flex items-baseline gap-1 mb-6 pb-6 border-b border-stone-100">
                             <span class="font-serif text-4xl font-bold text-ink">¥0</span>
                             <span class="text-sm text-inkMuted">/ 永久免费</span>
@@ -493,7 +488,7 @@
                         <ul class="space-y-3.5 text-sm text-stone-700 mb-8">
                             <li class="flex items-start gap-2.5">
                                 <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-                                <span>每周精选 <strong>1 本</strong> 免费全本精读（含《纳瓦尔宝典》等入门经典）</span>
+                                <span>每周精选 <strong>2 本</strong> 免费全本精读（含《纳瓦尔宝典》《影响力》）</span>
                             </li>
                             <li class="flex items-start gap-2.5">
                                 <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
@@ -514,7 +509,7 @@
                         </ul>
                     </div>
 
-                    <button 
+                    <button
                         onclick="downgradeToFree()"
                         id="freePlanBtn"
                         class="w-full py-3 rounded-xl border border-stone-300 text-ink font-semibold text-sm hover:bg-stone-50 transition-colors cursor-pointer"
@@ -538,7 +533,7 @@
                             <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-medium">PRO</span>
                         </div>
                         <p class="text-xs text-stone-300 mb-6">无限制畅享人类顶尖思想库与专属 AI 认知教练</p>
-                        
+
                         <div class="flex items-baseline gap-1.5 mb-2">
                             <span id="proPriceAmount" class="font-serif text-4xl sm:text-5xl font-bold text-white">¥298</span>
                             <span id="proPricePeriod" class="text-sm text-stone-300">/ 年</span>
@@ -563,16 +558,16 @@
                             </li>
                             <li class="flex items-start gap-2.5">
                                 <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
-                                <span>广播级 AI 双人深度精讲音频（支持倍速与后台播放）</span>
+                                <span>支持 Gemini 音色、真人录音与双人拟真语音播报</span>
                             </li>
                             <li class="flex items-start gap-2.5">
                                 <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
-                                <span>一键导出结构化思维导图、Markdown 与 Notion 笔记</span>
+                                <span>一键导出结构化思维导图、Markdown 与笔记档案</span>
                             </li>
                         </ul>
                     </div>
 
-                    <button 
+                    <button
                         id="subscribeProBtn"
                         onclick="openCheckoutModal('pro')"
                         class="w-full py-3.5 rounded-xl bg-amberGold hover:bg-amber-600 text-white font-bold text-sm transition-all shadow-lg shadow-amber-900/30 flex items-center justify-center gap-2 cursor-pointer"
@@ -590,7 +585,7 @@
                             <span class="px-2.5 py-1 rounded-full bg-navy/10 text-navy text-xs font-medium">Team</span>
                         </div>
                         <p class="text-xs text-inkMuted mb-6">为高成长企业、投研机构与学习型组织打造共享大脑</p>
-                        
+
                         <div class="flex items-baseline gap-1 mb-6 pb-6 border-b border-stone-100">
                             <span class="font-serif text-4xl font-bold text-ink">¥999</span>
                             <span class="text-sm text-inkMuted">/ 年起（5席位）</span>
@@ -620,7 +615,7 @@
                         </ul>
                     </div>
 
-                    <button 
+                    <button
                         onclick="openCheckoutModal('team')"
                         class="w-full py-3 rounded-xl bg-navy hover:bg-slate-800 text-white font-semibold text-sm transition-colors cursor-pointer"
                     >
@@ -653,11 +648,11 @@
         </div>
     </footer>
 
-    <!-- 4. 沉浸式书籍详情与付费墙（Paywall）模态框/抽屉 -->
+    <!-- 4. 沉浸式书籍详情与付费墙（Paywall）模态框 -->
     <div id="bookDetailModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-ink/60 backdrop-blur-xs transition-opacity">
         <div class="min-h-screen px-2 sm:px-4 py-4 sm:py-8 flex items-center justify-center">
             <div class="bg-paper w-full max-w-4xl rounded-2xl shadow-2xl border border-stone-200 overflow-hidden relative my-auto">
-                
+
                 <!-- 顶部吸顶操作栏 -->
                 <div class="sticky top-0 z-20 bg-paper/95 backdrop-blur-md px-5 sm:px-8 py-4 border-b border-borderWarm flex items-center justify-between gap-4">
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -682,12 +677,12 @@
 
                 <!-- 模态框滚动内容区 -->
                 <div class="p-5 sm:p-8 lg:p-10 space-y-8 max-h-[82vh] overflow-y-auto">
-                    
+
                     <!-- 头部：书籍元信息与模拟音频播放器 -->
                     <div class="flex flex-col sm:flex-row gap-6 sm:gap-8 items-start">
                         <!-- 纯CSS书封容器 -->
                         <div id="modalBookCover" class="w-36 sm:w-44 aspect-[2/3] rounded-r-xl rounded-l-sm shrink-0 mx-auto sm:mx-0"></div>
-                        
+
                         <div class="flex-1 space-y-4 w-full">
                             <div>
                                 <div class="flex flex-wrap items-center gap-2 text-xs text-inkMuted mb-1.5">
@@ -713,7 +708,7 @@
                                         </button>
                                         <div>
                                             <div class="flex items-center gap-2">
-                                                <span id="audioSpeakerBadge" class="text-xs font-bold text-ink">AI 主播 · 沉稳男声</span>
+                                                <span id="audioSpeakerBadge" class="text-xs font-bold text-ink">Gemini 音色 · Kore</span>
                                                 <div id="audioWave" class="flex items-end gap-0.5 h-4 wave-paused">
                                                     <span class="wave-bar" style="animation-delay: 0.1s"></span>
                                                     <span class="wave-bar" style="animation-delay: 0.3s"></span>
@@ -721,7 +716,7 @@
                                                     <span class="wave-bar" style="animation-delay: 0.4s"></span>
                                                 </div>
                                             </div>
-                                            <p id="audioCurrentLineHint" class="text-[11px] text-inkMuted line-clamp-1 max-w-[220px] sm:max-w-xs">主播：林深 & 瑾瑜 · 智能断句自然韵律</p>
+                                            <p id="audioCurrentLineHint" class="text-[11px] text-inkMuted line-clamp-1 max-w-[220px] sm:max-w-xs">支持 Gemini 音色 / 真人录音 / 双人拟真播报</p>
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-1.5">
@@ -733,11 +728,11 @@
                                             <option value="dialogue">双人交替对谈 (本地拟真)</option>
                                         </select>
                                         <button id="audioSpeedBtn" onclick="cycleAudioSpeed()" class="px-2.5 py-1 rounded-md bg-paper border border-stone-200 text-xs font-semibold text-ink hover:border-ink cursor-pointer">
-                                            1.0x
+                                            0.85x
                                         </button>
                                     </div>
                                 </div>
-                                <!-- 真人音频链接/本地录音上传栏（选择真人主播录音时显示） -->
+                                <!-- 真人音频链接/本地录音上传栏 -->
                                 <div id="realHumanAudioBar" class="hidden mb-2.5 p-2.5 rounded-lg bg-amber-50/70 border border-amber-200/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 text-[11px]">
                                     <input type="text" id="realAudioUrlInput" placeholder="粘贴真人录音 MP3 链接，或上传本地音频..."
                                         class="flex-1 px-2.5 py-1 rounded bg-white border border-stone-300 text-ink focus:outline-none" />
@@ -758,9 +753,8 @@
                         </div>
                     </div>
 
-                    <!-- 免费试读区（所有用户可见） -->
+                    <!-- 免费试读区 -->
                     <div class="space-y-6">
-                        <!-- 核心主旨 The Big Idea -->
                         <div class="p-5 sm:p-6 rounded-2xl bg-amber-50/80 border border-amber-200/80">
                             <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amberGold mb-2">
                                 <i data-lucide="quote" class="w-4 h-4"></i>
@@ -769,7 +763,6 @@
                             <p id="modalBigIdea" class="font-serif text-base sm:text-lg font-semibold text-ink leading-relaxed"></p>
                         </div>
 
-                        <!-- 书籍背景与写作缘起 -->
                         <div>
                             <h3 class="font-serif font-bold text-lg text-ink mb-2 flex items-center gap-2">
                                 <span class="w-1.5 h-5 rounded-full bg-ink"></span>
@@ -778,7 +771,6 @@
                             <p id="modalBackground" class="text-sm sm:text-base text-stone-700 leading-relaxed"></p>
                         </div>
 
-                        <!-- 第1章核心观点预览 -->
                         <div class="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">免费试读章节</span>
@@ -791,7 +783,6 @@
 
                     <!-- 商业化付费墙（Pro 专属锁定区） -->
                     <div class="relative pt-2">
-                        <!-- 付费墙遮罩层（仅在书籍为 PRO 且 用户为免费版时显示） -->
                         <div id="paywallOverlay" class="hidden relative z-10 -mt-6 pt-16 pb-8 px-4 sm:px-8 rounded-2xl bg-gradient-to-b from-paper/60 via-paper/95 to-paper backdrop-blur-md border border-amber-200/80 text-center shadow-xl">
                             <div class="w-12 h-12 rounded-2xl bg-ink text-amber-400 flex items-center justify-center mx-auto mb-4 shadow-md">
                                 <i data-lucide="lock" class="w-6 h-6"></i>
@@ -806,7 +797,6 @@
                                 升级智读 Pro 会员，立即阅读以下高价值核心模块，并与基于全书知识库训练的 AI 助教深度对话：
                             </p>
 
-                            <!-- 锁定内容价值点预览 -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto text-left mb-7 text-xs sm:text-sm">
                                 <div class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-200">
                                     <i data-lucide="layers" class="w-4 h-4 text-amberGold shrink-0"></i>
@@ -827,14 +817,14 @@
                             </div>
 
                             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                                <button 
+                                <button
                                     onclick="openCheckoutModal('pro')"
                                     class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-ink hover:bg-amberGold text-paper font-bold text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i>
                                     <span>立即解锁全本精读 (¥298/年)</span>
                                 </button>
-                                <button 
+                                <button
                                     onclick="toggleMembershipTier()"
                                     class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 text-stone-700 font-medium text-xs sm:text-sm transition-colors cursor-pointer"
                                 >
@@ -843,10 +833,8 @@
                             </div>
                         </div>
 
-                        <!-- Pro 专属深度内容容器（免费状态下模糊预览部分，Pro状态下完整高清展示） -->
+                        <!-- Pro 专属深度内容容器 -->
                         <div id="proDeepContentContainer" class="space-y-8 transition-all">
-                            
-                            <!-- 模块 A：全书 5 大核心模型深度拆解 -->
                             <div>
                                 <div class="flex items-center justify-between mb-4">
                                     <h3 class="font-serif font-bold text-lg sm:text-xl text-ink flex items-center gap-2">
@@ -858,7 +846,6 @@
                                 <div id="modalModelsList" class="space-y-3.5"></div>
                             </div>
 
-                            <!-- 模块 B：完整思维导图架构 -->
                             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200">
                                 <h3 class="font-serif font-bold text-lg text-ink mb-4 flex items-center gap-2">
                                     <i data-lucide="network" class="w-5 h-5 text-amberGold"></i>
@@ -867,7 +854,6 @@
                                 <div id="modalMindmapTree" class="space-y-3 text-sm"></div>
                             </div>
 
-                            <!-- 模块 C：跨书知识图谱关联 -->
                             <div class="p-5 sm:p-6 rounded-2xl bg-navy text-paper">
                                 <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">
                                     <i data-lucide="git-merge" class="w-4 h-4"></i>
@@ -876,7 +862,7 @@
                                 <p id="modalKnowledgeGraph" class="text-sm sm:text-base text-stone-200 leading-relaxed"></p>
                             </div>
 
-                            <!-- 模块 D：内置 AI 随书对话助教 -->
+                            <!-- 内置 AI 随书对话助教 -->
                             <div id="bookAiTutorBox" class="p-5 sm:p-6 rounded-2xl bg-white border-2 border-stone-200 shadow-sm">
                                 <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-stone-100">
                                     <div class="flex items-center gap-2.5">
@@ -891,10 +877,8 @@
                                     <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">Pro 无限畅聊</span>
                                 </div>
 
-                                <!-- 快捷提问胶囊 -->
                                 <div id="tutorQuickQuestions" class="flex flex-wrap gap-2 mb-4"></div>
 
-                                <!-- 对话历史流 -->
                                 <div id="tutorChatHistory" class="space-y-3 max-h-64 overflow-y-auto mb-4 p-3 rounded-xl bg-paper border border-stone-100">
                                     <div class="flex items-start gap-2.5 text-sm">
                                         <div class="w-6 h-6 rounded-full bg-ink text-amber-400 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">AI</div>
@@ -904,16 +888,15 @@
                                     </div>
                                 </div>
 
-                                <!-- 提问输入框 -->
                                 <div class="flex gap-2">
-                                    <input 
-                                        type="text" 
+                                    <input
+                                        type="text"
                                         id="tutorQuestionInput"
-                                        placeholder="结合本书核心思想，向 AI 助教提问..." 
+                                        placeholder="结合本书核心思想，向 AI 助教提问..."
                                         onkeydown="if(event.key==='Enter') askBookTutor()"
                                         class="flex-1 px-4 py-2.5 rounded-xl bg-paper border border-stone-300 text-sm text-ink focus:outline-none focus:border-ink focus:bg-white"
                                     >
-                                    <button 
+                                    <button
                                         id="tutorSendBtn"
                                         onclick="askBookTutor()"
                                         class="px-5 py-2.5 rounded-xl bg-ink hover:bg-amberGold text-paper text-sm font-medium transition-colors shrink-0 cursor-pointer flex items-center gap-1.5"
@@ -923,7 +906,6 @@
                                     </button>
                                 </div>
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -935,7 +917,6 @@
     <div id="checkoutModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-ink/70 backdrop-blur-xs">
         <div class="min-h-screen px-4 py-8 flex items-center justify-center">
             <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 overflow-hidden">
-                <!-- 顶部栏 -->
                 <div class="px-6 py-4 bg-ink text-paper flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <i data-lucide="shield-check" class="w-5 h-5 text-amber-400"></i>
@@ -947,7 +928,6 @@
                 </div>
 
                 <div class="p-6 space-y-5">
-                    <!-- 订单摘要 -->
                     <div class="p-4 rounded-xl bg-paper border border-stone-200 flex items-center justify-between">
                         <div>
                             <div id="checkoutPlanName" class="font-serif font-bold text-base text-ink">智读 Pro 会员（年费版）</div>
@@ -959,7 +939,6 @@
                         </div>
                     </div>
 
-                    <!-- 支付方式切换 -->
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-inkMuted mb-2.5">选择支付方式</label>
                         <div class="grid grid-cols-3 gap-2.5">
@@ -978,16 +957,13 @@
                         </div>
                     </div>
 
-                    <!-- 模拟二维码/支付凭证区 -->
                     <div id="paymentVisualBox" class="p-4 rounded-xl border border-dashed border-stone-300 bg-paper/50 space-y-4">
                         <div class="flex flex-col sm:flex-row items-center gap-4">
-                            <!-- 支付二维码展示容器 -->
                             <div id="paymentQrContainer" class="shrink-0 flex items-center justify-center">
-                                <!-- 默认微信收款码 -->
                                 <div class="relative group">
-                                    <img 
-                                        src="https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0485.jpeg" 
-                                        alt="微信收款码" 
+                                    <img
+                                        src="https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0485.jpeg"
+                                        alt="微信收款码"
                                         onerror="this.onerror=null; this.src='https://placehold.co/240x240/059669/FFFFFF?text=WeChat+Pay+QR';"
                                         class="w-32 h-32 sm:w-36 sm:h-36 object-contain bg-white p-1.5 rounded-xl border border-emerald-200 shadow-xs"
                                     />
@@ -1003,7 +979,6 @@
                             </div>
                         </div>
 
-                        <!-- 付款凭证核验表单（防虚假点击） -->
                         <div id="paymentProofForm" class="pt-3 border-t border-stone-200/80 space-y-3">
                             <div>
                                 <div class="flex items-center justify-between mb-1">
@@ -1012,8 +987,8 @@
                                     </label>
                                     <span class="text-[11px] text-stone-400">账单详情 → 转账单号末尾6位数字</span>
                                 </div>
-                                <input 
-                                    type="text" 
+                                <input
+                                    type="text"
                                     id="transactionLast6Input"
                                     maxlength="6"
                                     oninput="validatePaymentProof()"
@@ -1029,8 +1004,7 @@
                         </div>
                     </div>
 
-                    <!-- 提交凭证核验按钮（未填满6位单号及勾选前锁定） -->
-                    <button 
+                    <button
                         id="confirmPayBtn"
                         disabled
                         onclick="completeSimulatedPayment()"
@@ -1050,7 +1024,6 @@
     <!-- 6. 我的书架侧边抽屉 (My Bookshelf Drawer) -->
     <div id="bookshelfDrawer" class="fixed inset-0 z-50 hidden bg-ink/50 backdrop-blur-xs transition-opacity" onclick="if(event.target===this) closeBookshelfDrawer()">
         <div class="fixed inset-y-0 right-0 w-full max-w-md bg-paper shadow-2xl border-l border-stone-200 flex flex-col justify-between overflow-hidden">
-            <!-- 抽屉头部 -->
             <div class="px-6 py-5 bg-white border-b border-borderWarm flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-amber-100 text-amberGold flex items-center justify-center">
@@ -1066,7 +1039,6 @@
                 </button>
             </div>
 
-            <!-- 书架统计与筛选栏 -->
             <div class="px-6 py-3 bg-paperDark/60 border-b border-borderWarm space-y-2.5 text-xs">
                 <div class="flex items-center justify-between">
                     <span class="text-inkMuted">共收藏 <strong id="drawerShelfTotal" class="text-ink">0</strong> 本精读典籍</span>
@@ -1091,12 +1063,8 @@
                 </div>
             </div>
 
-            <!-- 书架列表内容区 -->
-            <div id="bookshelfListContainer" class="flex-1 overflow-y-auto p-5 space-y-3.5">
-                <!-- 由 JS 动态渲染 -->
-            </div>
+            <div id="bookshelfListContainer" class="flex-1 overflow-y-auto p-5 space-y-3.5"></div>
 
-            <!-- 抽屉底部快捷引导 -->
             <div class="p-4 bg-white border-t border-borderWarm">
                 <button onclick="closeBookshelfDrawer(); document.getElementById('librarySection').scrollIntoView({behavior:'smooth'});" class="w-full py-2.5 rounded-xl bg-ink hover:bg-amberGold text-paper text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                     <i data-lucide="plus" class="w-4 h-4"></i>
@@ -1110,7 +1078,6 @@
     <div id="profileCenterModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-ink/60 backdrop-blur-xs" onclick="if(event.target===this) closeProfileModal()">
         <div class="min-h-screen px-4 py-8 flex items-center justify-center">
             <div class="bg-paper w-full max-w-2xl rounded-2xl shadow-2xl border border-stone-200 overflow-hidden">
-                <!-- 头部 -->
                 <div class="px-6 py-5 bg-ink text-paper flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center font-serif font-bold text-lg">
@@ -1130,7 +1097,6 @@
                 </div>
 
                 <div class="p-6 space-y-6 max-h-[78vh] overflow-y-auto">
-                    <!-- 统计概览卡片 -->
                     <div class="grid grid-cols-3 gap-3.5">
                         <div class="p-4 rounded-xl bg-white border border-stone-200 text-center">
                             <div id="statShelfCount" class="font-serif text-2xl font-bold text-ink">0</div>
@@ -1146,7 +1112,6 @@
                         </div>
                     </div>
 
-                    <!-- 账号昵称与阅读偏好设置 -->
                     <div class="p-5 rounded-2xl bg-white border border-stone-200 space-y-4">
                         <h4 class="font-serif font-bold text-base text-ink flex items-center gap-2">
                             <i data-lucide="settings" class="w-4 h-4 text-amberGold"></i>
@@ -1180,7 +1145,6 @@
                         </div>
                     </div>
 
-                    <!-- 已提交的支付凭证核验记录 -->
                     <div class="p-5 rounded-2xl bg-white border border-stone-200">
                         <div class="flex items-center justify-between mb-3">
                             <h4 class="font-serif font-bold text-base text-ink flex items-center gap-2">
@@ -1189,12 +1153,9 @@
                             </h4>
                             <span class="text-[11px] text-stone-400">先享后审流水档案</span>
                         </div>
-                        <div id="profilePaymentRecords" class="space-y-2.5 text-xs">
-                            <!-- 由 JS 动态渲染 -->
-                        </div>
+                        <div id="profilePaymentRecords" class="space-y-2.5 text-xs"></div>
                     </div>
 
-                    <!-- 数据备份与恢复快捷区 -->
                     <div class="p-4 rounded-xl bg-paperDark/70 border border-stone-200 flex flex-wrap items-center justify-between gap-3 text-xs">
                         <span class="text-inkMuted">数据存储在本地浏览器，建议定期导出备份档案：</span>
                         <div class="flex items-center gap-2">
@@ -1215,7 +1176,7 @@
     <!-- 核心应用逻辑与数据结构 -->
     <script>
         // ==========================================
-        // 1. 16本全球顶尖重大书籍精选馆藏数据
+        // 1. 全球顶尖重大书籍精选馆藏数据
         // ==========================================
         const BOOKS_DATA = [
             {
@@ -1540,64 +1501,6 @@
                 quickQuestions: ['为什么美洲大陆几乎没有被驯化的大型哺乳动物？', '什么是历史学中的安娜·卡列尼娜原则？', '地理格局如何影响欧洲与东亚的技术演进？']
             },
             {
-                id: 'out-of-control',
-                title: '失控',
-                subtitle: '全人类的最终命运和结局',
-                author: '凯文·凯利',
-                year: '1994',
-                category: '科技与AI',
-                readTime: '18分钟',
-                isFree: false,
-                coverBg: 'from-emerald-800 via-green-950 to-zinc-950',
-                coverAccent: 'text-lime-300',
-                bigIdea: '人造物正在变得像自然界一样复杂，而生命正在变得像机器一样可编程；未来的超级系统不是自上而下中央控制的，而是由无数简单个体自下而上“涌现”出来的。',
-                background: '《连线》杂志创始主编凯文·凯利写于 1994 年的神级预言书，精准预见了互联网去中心化、云计算、神经网络与区块链的诞生。',
-                chapter1Title: '第1章：蜂群思维与分布式智能',
-                chapter1Content: '一只蜜蜂的脑容量微乎其微，蜂王也并不发号施令，但成千上万只蜜蜂通过局部简单交互，却能涌现出选址建巢、调节蜂巢温度的惊人集体智慧。',
-                models: [
-                    { name: '模型 01：蜂群思维（Hive Mind）与涌现', desc: '整体大于部分之和。当大量简单节点通过高频连接交互时，会在宏观层面涌现出个体完全不具备的高级智能（大语言模型正是这一原理的印证）。' },
-                    { name: '模型 02：分布式无中心控制', desc: '放弃对系统的绝对控制权，允许局部冗余与噪声存在，才能换取系统的极高容错率与自适应进化能力。' },
-                    { name: '模型 03：共生与共同进化（Co-evolution）', desc: '没有物种能孤立进化，企业与用户、技术与生态都在相互博弈与适应中共同塑造彼此的边界。' },
-                    { name: '模型 04：增加收益递增（网络效应）', desc: '传统工业受制于边际收益递减，而网络节点越多，整个网络的价值呈指数级爆发。' },
-                    { name: '模型 05：利用错误与可控混乱', desc: '绝对的秩序意味着僵化与死亡，保留适度的随机突变（错误）是系统实现创新突破的源泉。' }
-                ],
-                mindmap: [
-                    { branch: '九律核心', nodes: ['分布式存在', '自下而上控制', '收益递增', '块状生长'] },
-                    { branch: '时代印证', nodes: ['互联网生态', 'AI神经网络涌现', '开源协作社区'] }
-                ],
-                knowledgeGraph: '与《AI 2041》及《反脆弱》在复杂系统论层面高度共振。',
-                quickQuestions: ['凯文·凯利的“蜂群思维”如何解释现代大模型涌现？', '为什么说“失控”才是未来复杂组织的常态？', '什么是生物与机器的共同进化？']
-            },
-            {
-                id: 'wealth-of-nations',
-                title: '国富论',
-                subtitle: '国民财富的性质和原因的研究',
-                author: '亚当·斯密',
-                year: '1776',
-                category: '历史与人类学',
-                readTime: '17分钟',
-                isFree: false,
-                coverBg: 'from-amber-800 via-stone-800 to-zinc-950',
-                coverAccent: 'text-amber-300',
-                bigIdea: '劳动分工是提升生产力的根本引擎，而自由市场中“看不见的手”能将每个人追求自身利益的动力，自动转化为增进全社会公共福利的最佳资源配置。',
-                background: '现代经济学奠基之作，出版于 1776 年，深刻影响了工业革命以来全球自由贸易与市场经济制度的建立。',
-                chapter1Title: '第1章：扣针工厂与劳动分工的奇迹',
-                chapter1Content: '一个未受训练的工人一天连一枚扣针也造不出来；但将制针拆分为拉丝、截断、磨尖、装头等 18 道专业工序后，10 个工人每天竟能生产 48,000 枚扣针，效率提升数千倍。',
-                models: [
-                    { name: '模型 01：劳动分工与专业化跃迁', desc: '分工通过提升熟练度、节省工序切换时间以及催生专用机械发明，带来生产力的爆炸式增长。' },
-                    { name: '模型 02：分工受限于市场范围', desc: '偏远山村无法养活专职钉鞋匠，唯有扩大贸易网络与市场规模，才能支撑起更精细的产业分工。' },
-                    { name: '模型 03：看不见的手（价格信号机制）', desc: '“我们的晚餐并非来自屠夫、酿酒师或面包师的恩惠，而是源于他们对自身利益的关切。”市场价格自动调节供需失衡。' },
-                    { name: '模型 04：绝对优势与自由贸易红利', desc: '各国应专注生产自身成本最低的优势商品并通过自由贸易交换，重商主义的关税壁垒只会损害国民整体福祉。' },
-                    { name: '模型 05：守夜人政府的三项核心职责', desc: '政府应退出微观经济干预，专注于国防安全、司法公正以及建设私人不愿承担的公共基础设施与教育。' }
-                ],
-                mindmap: [
-                    { branch: '财富源泉', nodes: ['劳动分工效率', '资本积累与投资', '自由市场范围扩大'] },
-                    { branch: '制度基石', nodes: ['看不见的手', '自由贸易', '有限政府职责'] }
-                ],
-                knowledgeGraph: '现代市场经济学的源头经典，与《人类简史》中商业信贷演化史相得益彰。',
-                quickQuestions: ['为什么说“分工受限于市场范围”？', '“看不见的手”在数字平台经济中如何运作？', '亚当·斯密认为政府应该扮演什么角色？']
-            },
-            {
                 id: 'meditations',
                 title: '沉思录',
                 subtitle: '罗马帝国皇帝的斯多葛内修日记',
@@ -1625,64 +1528,6 @@
                 ],
                 knowledgeGraph: '现代认知行为疗法（CBT）的哲学源头，也深刻影响了《反脆弱》与《纳瓦尔宝典》。',
                 quickQuestions: ['面对高压与职场恶意时如何运用“控制二分法”？', '如何理解“阻碍即道路”？', '斯多葛哲学与现代心理学有何关联？']
-            },
-            {
-                id: 'positioning',
-                title: '定位',
-                subtitle: '有史以来对美国营销影响最大的观念',
-                author: '艾·里斯 / 杰克·特劳特',
-                year: '1981',
-                category: '商业与战略',
-                readTime: '14分钟',
-                isFree: false,
-                coverBg: 'from-red-800 via-rose-950 to-zinc-950',
-                coverAccent: 'text-amber-300',
-                bigIdea: '商业竞争的终极战场不在工厂或货架，而在潜在顾客的心智中；在信息爆炸时代，成为行业“第一”胜过做得“更好”，你必须在顾客脑海中占据一个独一无二的关键词。',
-                background: '营销史上的分水岭著作，彻底终结了传统“产品导向”与“广告创意导向”时代，开创了现代商业竞争战略的“心智定位”学派。',
-                chapter1Title: '第1章：信息过度传播的社会与心智阶梯',
-                chapter1Content: '现代人每天接收数千条广告信息，大脑为了自保会过滤掉 99% 的噪音，只为每个品类保留一把最多 3 到 7 层的“心智阶梯”（例如可乐只记得可口可乐和百事可乐）。',
-                models: [
-                    { name: '模型 01：心智阶梯与抢占第一法则', desc: '进入心智的第一名所占有的市场份额往往是第二名的两倍、第三名的四倍。如果无法在原有品类做第一，就开创一个新品类做第一。' },
-                    { name: '模型 02：关联定位与对立定位策略', desc: '当巨头已经占据第一时，不要正面硬拼，而要借力打力（如七喜自称“非可乐”，成功从可乐巨头嘴里抢下庞大份额）。' },
-                    { name: '模型 03：品牌延伸陷阱（聚焦法则）', desc: '消费者心智厌恶混乱。把一个品牌名贴在毫不相干的多种产品上，短期能借势，长期必然稀释核心认知。' },
-                    { name: '模型 04：封杀品类特性词', desc: '一旦某个品牌率先抢占了品类的核心功能词（如沃尔沃之于“安全”、王老吉之于“怕上火”），竞争对手再模仿只会是在帮领导者做广告。' },
-                    { name: '模型 05：视觉锤与语言钉', desc: '用一句极其简洁锋利的语言钉子刺入心智，再配以极具辨识度的视觉符号反复锤击。' }
-                ],
-                mindmap: [
-                    { branch: '心智规律', nodes: ['容量有限', '厌恶混乱', '缺乏安全感'] },
-                    { branch: '竞争战略', nodes: ['开创新品类做第一', '对立重新定位', '聚焦单一核心词'] }
-                ],
-                knowledgeGraph: '与《从0到1》的利基垄断战略完美互补，共同指导企业如何建立品牌与品类护城河。',
-                quickQuestions: ['中小企业面对行业巨头如何运用“定位”破局？', '为什么说盲目品牌延伸是商业自杀？', '如何提炼一句穿透心智的广告语？']
-            },
-            {
-                id: 'atomic-habits',
-                title: '掌控习惯',
-                subtitle: '微习惯的惊人复利法则',
-                author: '詹姆斯·克利尔',
-                year: '2018',
-                category: '心理学与认知',
-                readTime: '14分钟',
-                isFree: false,
-                coverBg: 'from-teal-800 via-emerald-950 to-slate-950',
-                coverAccent: 'text-teal-300',
-                bigIdea: '不要只盯着宏大的目标，而要专注于构建日常微习惯系统；每天只要进步 1%，一年后你的能力将提升 37 倍，真正的改变源于身份认同的重塑。',
-                background: '行为科学畅销书作家詹姆斯·克利尔结合神经科学、心理学与行为经济学，提炼出一套可操作性极强的习惯养成与戒除框架。',
-                chapter1Title: '第1章：每天进步 1% 的复利与潜能蓄积期',
-                chapter1Content: '习惯在初期几乎看不到效果，就像冰块在零下 5 度升到零下 1 度时依然不会融化，直到突破 0 度临界点，所有蓄积的能量才会瞬间爆发。',
-                models: [
-                    { name: '模型 01：身份认同驱动（由内而外改变）', desc: '不要说“我想戒烟”，而要说“我不抽烟”。每一个微习惯都是为你想成为的那种人投下的一张选票。' },
-                    { name: '模型 02：习惯四步闭环（提示 → 渴求 → 反应 → 奖赏）', desc: '所有习惯都遵循这四个神经回路。培养好习惯需让它“显而易见、有吸引力、简便易行、令人愉悦”；戒除坏习惯则反其道而行之。' },
-                    { name: '模型 03：环境设计优于意志力', desc: '自律高手并非意志力更强，而是他们懂得设计物理环境（把书放在枕头上、把手机锁在客厅），减少诱惑触发的提示。' },
-                    { name: '模型 04：两分钟启动法则', desc: '任何新习惯在起步时都要浓缩到两分钟以内（如“读30页书”变成“翻开书读一页”），先标准化启动，再逐步优化。' },
-                    { name: '模型 05：绝不错过两次法则', desc: '偶尔因为出差或生病中断一天很正常，但绝不允许连续两天中断——中断一次是意外，中断两次就是新坏习惯的开始。' }
-                ],
-                mindmap: [
-                    { branch: '习惯四定律', nodes: ['让它显而易见', '让它有吸引力', '让它简便易行', '让它令人愉悦'] },
-                    { branch: '落地工具', nodes: ['习惯叠加公式', '两分钟启动法', '绝不错过两次'] }
-                ],
-                knowledgeGraph: '与《思考，快与慢》中将刻意行为转化为“系统1自动化反应”的神经机制一脉相承。',
-                quickQuestions: ['如何用两分钟法则克服严重拖延症？', '为什么说“环境设计”比靠意志力硬扛更有效？', '如何戒除刷短视频的习惯？']
             }
         ];
 
@@ -1720,7 +1565,7 @@
         };
 
         // ==========================================
-        // 6. 音频听书播放器（Gemini语音接口 + 真人录音播放 + 拟真本地语音兜底）
+        // 3. 音频听书播放器（Gemini语音接口 + 真人录音播放 + 拟真本地语音兜底）
         // ==========================================
         function getOrCreateHtmlAudio() {
             if (!appState.htmlAudioPlayer) {
@@ -1836,7 +1681,6 @@
 
             const pushSoftly = (speaker, text) => {
                 if (!text) return;
-                // 按逗号、分号、顿号、句号、问号、叹号拆分为柔和短语，避免长句一口气读完的紧绷感
                 const chunks = text
                     .split(/([，。；；！？、：:])/g)
                     .reduce((acc, cur) => {
@@ -1897,7 +1741,6 @@
             window.speechSynthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(seg.text);
             utterance.lang = 'zh-CN';
-            // 柔和语速与克制音高，减少机械腔与突兀感
             utterance.rate = Math.max(0.62, Number((appState.audioSpeed * 0.88).toFixed(2)));
             const isSoftFemale = seg.speaker.includes('女声');
             utterance.pitch = isSoftFemale ? 0.98 : 0.88;
@@ -1932,7 +1775,6 @@
                 const style = appState.audioVoiceStyle;
                 const book = appState.activeBook;
 
-                // 1. 真人主播录音模式（支持上传本地音频或粘贴 MP3 链接）
                 if (style === 'real-human') {
                     const urlInputVal = (document.getElementById('realAudioUrlInput')?.value || '').trim();
                     const playableUrl = (urlInputVal && !urlInputVal.includes(' ')) ? urlInputVal : (appState.realAudioUrl || book?.humanAudioUrl || '');
@@ -1953,7 +1795,6 @@
                     }
                 }
 
-                // 2. Gemini 语音模式（接入 Gemini 音频输出接口，无密钥时自动降级至高拟真本地声线）
                 if (style === 'gemini-kore' || style === 'gemini-puck') {
                     const voiceName = style === 'gemini-puck' ? 'Puck' : 'Kore';
                     try {
@@ -2024,7 +1865,7 @@
             if (appState.htmlAudioPlayer) {
                 appState.htmlAudioPlayer.playbackRate = appState.audioSpeed;
             }
-            
+
             if (appState.audioPlaying && appState.audioVoiceStyle !== 'real-human') {
                 const curIdx = appState.speechIndex;
                 stopAudioPlay(true);
@@ -2037,12 +1878,30 @@
             }
         }
 
+        function seekAudio(e) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            appState.audioSeconds = Math.floor(ratio * appState.audioTotalSeconds);
+            updateAudioUI();
+        }
+
+        function updateAudioUI() {
+            const mins = String(Math.floor(appState.audioSeconds / 60)).padStart(2, '0');
+            const secs = String(appState.audioSeconds % 60).padStart(2, '0');
+            document.getElementById('audioCurrentTime').textContent = `${mins}:${secs}`;
+            const pct = (appState.audioSeconds / appState.audioTotalSeconds) * 100;
+            document.getElementById('audioProgressBar').style.width = `${pct}%`;
+        }
+
+        // ==========================================
+        // 4. 筛选、渲染书籍卡片网格与打开沉浸式详情页
+        // ==========================================
         function getFilteredBooks() {
             const q = appState.searchQuery.toLowerCase();
             return BOOKS_DATA.filter(book => {
                 const matchCat = appState.selectedCategory === 'all' || book.category === appState.selectedCategory;
                 if (!q) return matchCat;
-                const matchText = 
+                const matchText =
                     book.title.toLowerCase().includes(q) ||
                     book.author.toLowerCase().includes(q) ||
                     book.subtitle.toLowerCase().includes(q) ||
@@ -2062,7 +1921,7 @@
             if (mobileInput) mobileInput.value = '';
             document.querySelectorAll('.cat-btn').forEach(b => {
                 const isAll = b.getAttribute('data-cat') === 'all';
-                b.className = isAll 
+                b.className = isAll
                     ? 'cat-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 bg-ink text-paper shadow-2xs cursor-pointer'
                     : 'cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 bg-white text-stone-600 border border-stone-200 hover:border-ink cursor-pointer';
             });
@@ -2070,9 +1929,6 @@
             renderBooksGrid();
         }
 
-        // ==========================================
-        // 4. 渲染书籍卡片网格与打开沉浸式详情页
-        // ==========================================
         function renderBooksGrid() {
             const grid = document.getElementById('booksGrid');
             const emptyState = document.getElementById('emptySearchState');
@@ -2097,9 +1953,8 @@
 
                 return `
                     <article onclick="openBookModal('${book.id}')" class="book-card group bg-white rounded-2xl border border-stone-200/90 hover:border-stone-400 p-5 flex flex-col justify-between transition-all hover:shadow-xl hover:shadow-stone-200/50 cursor-pointer relative">
-                        <!-- 卡片右上角快捷收藏按钮 -->
-                        <button 
-                            onclick="event.stopPropagation(); toggleBookInShelfById('${book.id}')" 
+                        <button
+                            onclick="event.stopPropagation(); toggleBookInShelfById('${book.id}')"
                             title="${inShelf ? '移出我的书架' : '加入我的书架'}"
                             class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full border ${inShelf ? 'bg-amber-50 border-amberGold text-amberGold' : 'bg-white/90 border-stone-200 text-stone-400 hover:text-ink hover:border-ink'} flex items-center justify-center transition-all shadow-2xs cursor-pointer"
                         >
@@ -2107,7 +1962,6 @@
                         </button>
 
                         <div>
-                            <!-- 纯CSS精装立体书封 -->
                             <div class="relative w-32 aspect-[2/3] mx-auto mb-5 rounded-r-lg rounded-l-xs bg-gradient-to-br ${book.coverBg} p-3.5 flex flex-col justify-between text-white book-cover-spine select-none">
                                 <div class="book-crease"></div>
                                 <div class="pl-2">
@@ -2119,7 +1973,6 @@
                                 </div>
                             </div>
 
-                            <!-- 元标签 -->
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <span class="text-[11px] font-medium text-inkMuted">${book.category}</span>
                                 ${badgeHtml}
@@ -2130,7 +1983,6 @@
                             </h3>
                             <p class="text-xs text-inkMuted mb-3">${book.author} · ${book.year}</p>
 
-                            <!-- 核心主旨摘要 -->
                             <p class="text-xs text-stone-600 leading-relaxed line-clamp-3 bg-paper p-3 rounded-xl border border-stone-100">
                                 “${book.bigIdea}”
                             </p>
@@ -2158,12 +2010,10 @@
             if (!book) return;
             appState.activeBook = book;
 
-            // 停止之前的音频并重置进度
             stopAudioPlay();
             appState.audioSeconds = 0;
             updateAudioUI();
 
-            // 填充基础信息
             document.getElementById('modalCategoryBadge').textContent = book.category;
             document.getElementById('modalHeaderTitle').textContent = `《${book.title}》深度精读`;
             document.getElementById('modalAuthor').textContent = book.author;
@@ -2178,7 +2028,6 @@
             document.getElementById('paywallBookName').textContent = book.title;
             document.getElementById('tutorBookTitle').textContent = book.title;
 
-            // 渲染详情页书封
             const coverEl = document.getElementById('modalBookCover');
             coverEl.className = `w-36 sm:w-44 aspect-[2/3] rounded-r-xl rounded-l-sm shrink-0 mx-auto sm:mx-0 bg-gradient-to-br ${book.coverBg} p-4 flex flex-col justify-between text-white book-cover-spine select-none`;
             coverEl.innerHTML = `
@@ -2192,7 +2041,6 @@
                 </div>
             `;
 
-            // 渲染 5 大核心模型
             document.getElementById('modalModelsList').innerHTML = book.models.map(m => `
                 <div class="p-4 rounded-xl bg-white border border-stone-200/90 shadow-2xs">
                     <h4 class="font-serif font-bold text-sm sm:text-base text-ink mb-1.5">${m.name}</h4>
@@ -2200,7 +2048,6 @@
                 </div>
             `).join('');
 
-            // 渲染思维导图
             document.getElementById('modalMindmapTree').innerHTML = book.mindmap.map(branch => `
                 <div class="p-3.5 rounded-xl bg-paper border border-stone-200/80">
                     <div class="font-serif font-bold text-ink mb-2 flex items-center gap-2">
@@ -2213,17 +2060,14 @@
                 </div>
             `).join('');
 
-            // 渲染跨书知识图谱
             document.getElementById('modalKnowledgeGraph').textContent = book.knowledgeGraph;
 
-            // 渲染随书助教快捷提问
             document.getElementById('tutorQuickQuestions').innerHTML = (book.quickQuestions || []).map(q => `
-                <button onclick="askBookTutor('${q}')" class="px-3 py-1.5 rounded-full bg-paper hover:bg-amber-50 border border-stone-200 hover:border-amber-300 text-xs text-stone-700 transition-colors cursor-pointer text-left">
+                <button onclick="askBookTutor('${q.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full bg-paper hover:bg-amber-50 border border-stone-200 hover:border-amber-300 text-xs text-stone-700 transition-colors cursor-pointer text-left">
                     ${q}
                 </button>
             `).join('');
 
-            // 重置聊天记录
             document.getElementById('tutorChatHistory').innerHTML = `
                 <div class="flex items-start gap-2.5 text-sm">
                     <div class="w-6 h-6 rounded-full bg-ink text-amber-400 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">AI</div>
@@ -2361,10 +2205,10 @@
                     return `
                         <div class="p-4 rounded-xl bg-white border border-stone-200 flex flex-col justify-between gap-3 shadow-2xs">
                             <div class="flex gap-3">
-                                <img 
-                                    src="${b.cover || 'https://placehold.co/80x112/1E293B/FFFFFF?text=BOOK'}" 
+                                <img
+                                    src="${b.cover || 'https://placehold.co/80x112/1E293B/FFFFFF?text=BOOK'}"
                                     onerror="this.onerror=null; this.src='https://placehold.co/80x112/1E293B/FFFFFF?text=BOOK';"
-                                    alt="${escapeHtml(b.title)}" 
+                                    alt="${escapeHtml(b.title)}"
                                     class="w-14 h-20 object-cover rounded-md border border-stone-200 shrink-0 bg-stone-100"
                                 >
                                 <div class="min-w-0 flex-1">
@@ -2373,7 +2217,7 @@
                                     <p class="text-xs text-inkMuted truncate mt-0.5">${escapeHtml(b.author)}</p>
                                 </div>
                             </div>
-                            <button 
+                            <button
                                 onclick="aiDigestPublicBook('${safeTitle}', '${safeAuthor}')"
                                 class="w-full py-2 rounded-lg bg-ink hover:bg-amberGold text-paper text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                             >
@@ -2403,131 +2247,12 @@
         }
 
         // ==========================================
-        // 6. 音频听书播放器（接入浏览器原生 Web Speech API 真人语音朗读）
-        // ==========================================
-        function buildBookSpeechScript(book) {
-            if (!book) return '';
-            const isUnlocked = book.isFree || appState.isPro;
-            let script = `欢迎来到智读社 MindBrief AI 深度精读课堂。今天为您解读的巨著是《${book.title}》，作者：${book.author}。`;
-            script += `全书核心主旨：${book.bigIdea} `;
-            script += `成书背景与时代价值：${book.background} `;
-            script += `免费试读精华，${book.chapter1Title}：${book.chapter1Content} `;
-            if (isUnlocked && book.models && book.models.length > 0) {
-                script += `接下来为您拆解全书五大核心思维模型。`;
-                book.models.forEach((m) => {
-                    script += `${m.name}。${m.desc} `;
-                });
-            } else {
-                script += `以上为免费试读精华，升级智读 Pro 会员即可收听完整五大核心模型深度精讲。`;
-            }
-            return script;
-        }
-
-        function startSpeechSynthesis() {
-            if (!('speechSynthesis' in window) || !appState.activeBook) return;
-            window.speechSynthesis.cancel();
-
-            const script = buildBookSpeechScript(appState.activeBook);
-            const utterance = new SpeechSynthesisUtterance(script);
-            utterance.lang = 'zh-CN';
-            utterance.rate = Math.max(0.65, Number((appState.audioSpeed * 0.92).toFixed(2)));
-            utterance.pitch = 0.98;
-
-            const voices = window.speechSynthesis.getVoices();
-            const zhVoice = voices.find(v => v.lang.includes('zh-CN') && (v.name.includes('Xiaoxiao') || v.name.includes('Yunxi') || v.name.includes('Google') || v.name.includes('Microsoft')))
-                || voices.find(v => v.lang.includes('zh'));
-            if (zhVoice) utterance.voice = zhVoice;
-
-            utterance.onend = () => {
-                if (appState.audioPlaying) {
-                    appState.audioSeconds = 0;
-                    updateAudioUI();
-                    stopAudioPlay();
-                }
-            };
-
-            utterance.onerror = () => {
-                // 忽略用户主动 cancel 触发的 interrupted 事件
-            };
-
-            window.speechSynthesis.speak(utterance);
-        }
-
-        function toggleAudioPlay() {
-            if (appState.audioPlaying) {
-                stopAudioPlay();
-            } else {
-                appState.audioPlaying = true;
-                document.getElementById('audioWave').classList.remove('wave-paused');
-                document.getElementById('audioPlayIcon').setAttribute('data-lucide', 'pause');
-                lucide.createIcons();
-
-                if ('speechSynthesis' in window) {
-                    startSpeechSynthesis();
-                    showToast(`开始语音精讲：《${appState.activeBook.title}》`, 'info');
-                } else {
-                    showToast('当前浏览器不支持原生语音合成，已为您开启静音文字精读模式。', 'warning');
-                }
-
-                appState.audioInterval = setInterval(() => {
-                    appState.audioSeconds += 1;
-                    if (appState.audioSeconds >= appState.audioTotalSeconds) {
-                        appState.audioSeconds = 0;
-                        stopAudioPlay();
-                    }
-                    updateAudioUI();
-                }, 1000 / appState.audioSpeed);
-            }
-        }
-
-        function stopAudioPlay() {
-            appState.audioPlaying = false;
-            if (appState.audioInterval) clearInterval(appState.audioInterval);
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
-            const wave = document.getElementById('audioWave');
-            const icon = document.getElementById('audioPlayIcon');
-            if (wave) wave.classList.add('wave-paused');
-            if (icon) {
-                icon.setAttribute('data-lucide', 'play');
-                lucide.createIcons();
-            }
-        }
-
-        function cycleAudioSpeed() {
-            const speeds = [1.0, 1.25, 1.5, 2.0];
-            const nextIdx = (speeds.indexOf(appState.audioSpeed) + 1) % speeds.length;
-            appState.audioSpeed = speeds[nextIdx];
-            document.getElementById('audioSpeedBtn').textContent = appState.audioSpeed.toFixed(appState.audioSpeed % 1 === 0 ? 1 : 2) + 'x';
-            
-            if (appState.audioPlaying) {
-                stopAudioPlay();
-                toggleAudioPlay();
-            }
-        }
-
-        function seekAudio(e) {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-            appState.audioSeconds = Math.floor(ratio * appState.audioTotalSeconds);
-            updateAudioUI();
-        }
-
-        function updateAudioUI() {
-            const mins = String(Math.floor(appState.audioSeconds / 60)).padStart(2, '0');
-            const secs = String(appState.audioSeconds % 60).padStart(2, '0');
-            document.getElementById('audioCurrentTime').textContent = `${mins}:${secs}`;
-            const pct = (appState.audioSeconds / appState.audioTotalSeconds) * 100;
-            document.getElementById('audioProgressBar').style.width = `${pct}%`;
-        }
-
-        // ==========================================
-        // 7. 商业收费模式：会员状态切换、定价周期与模拟收银台
+        // 6. 商业收费模式：会员状态切换、定价周期与模拟收银台
         // ==========================================
         function toggleMembershipTier() {
             appState.isPro = !appState.isPro;
             updateMembershipUI();
+            updateProfileUI();
             renderBooksGrid();
             applyBookPaywallState();
 
@@ -2545,6 +2270,7 @@
             }
             appState.isPro = false;
             updateMembershipUI();
+            updateProfileUI();
             renderBooksGrid();
             applyBookPaywallState();
             showToast('已切换回免费探索版。', 'info');
@@ -2616,7 +2342,6 @@
             document.getElementById('pricingSection').scrollIntoView({ behavior: 'smooth' });
         }
 
-        // 收银台弹窗控制
         function openCheckoutModal(plan) {
             appState.selectedCheckoutPlan = plan;
             const nameEl = document.getElementById('checkoutPlanName');
@@ -2680,7 +2405,6 @@
                 btn.className = 'pay-method-btn p-3 rounded-xl border border-stone-200 hover:border-stone-400 flex flex-col items-center gap-1.5 cursor-pointer transition-all';
             });
 
-            // 每次切换支付方式时重置凭证输入与扫码确认状态
             resetScanConfirmState();
 
             if (method === 'wechat') {
@@ -2690,9 +2414,9 @@
                 proofForm.classList.remove('hidden');
                 qrContainer.innerHTML = `
                     <div class="relative group">
-                        <img 
-                            src="${wechatQrUrl}" 
-                            alt="微信收款码" 
+                        <img
+                            src="${wechatQrUrl}"
+                            alt="微信收款码"
                             onerror="this.onerror=null; this.src='https://placehold.co/240x240/059669/FFFFFF?text=WeChat+Pay+QR';"
                             class="w-32 h-32 sm:w-36 sm:h-36 object-contain bg-white p-1.5 rounded-xl border border-emerald-200 shadow-xs"
                         />
@@ -2705,9 +2429,9 @@
                 proofForm.classList.remove('hidden');
                 qrContainer.innerHTML = `
                     <div class="relative group">
-                        <img 
-                            src="${alipayQrUrl}" 
-                            alt="支付宝收款码" 
+                        <img
+                            src="${alipayQrUrl}"
+                            alt="支付宝收款码"
                             onerror="this.onerror=null; this.src='https://placehold.co/240x240/0284C7/FFFFFF?text=Alipay+QR';"
                             class="w-32 h-32 sm:w-36 sm:h-36 object-contain bg-white p-1.5 rounded-xl border border-sky-200 shadow-xs"
                         />
@@ -2742,7 +2466,6 @@
             const btn = document.getElementById('confirmPayBtn');
             if (!checkbox || !txInput || !btn) return;
 
-            // 过滤非法字符，仅保留数字和字母
             txInput.value = txInput.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
             const isValidTx = txInput.value.length === 6;
 
@@ -2801,7 +2524,7 @@
         }
 
         // ==========================================
-        // 8. Gemini API 集成：AI 实时定制拆书台 & 随书对话助教
+        // 7. Gemini API 集成：AI 实时定制拆书台 & 随书对话助教
         // ==========================================
         const GEMINI_API_KEY = ""; // 运行时环境自动注入
         const GEMINI_MODEL = "gemini-3-flash-preview";
@@ -2843,7 +2566,6 @@
                 return;
             }
 
-            // 商业配额校验：免费用户每日限 1 次，Pro 会员无限次
             if (!appState.isPro && appState.freeCustomAiUsed >= 1) {
                 showToast('免费版每日 1 次 AI 拆书额度已用完，请升级 Pro 解锁无限次深度拆解！', 'warning');
                 openCheckoutModal('pro');
@@ -2900,7 +2622,6 @@
                 if (!rawJson) throw new Error("Empty AI response");
                 const parsed = JSON.parse(rawJson);
 
-                // 更新免费配额
                 if (!appState.isPro) {
                     appState.freeCustomAiUsed += 1;
                     updateMembershipUI();
@@ -2910,7 +2631,6 @@
                 renderCustomSummaryResult(parsed);
                 showToast('AI 结构化精读卡片生成完成！', 'success');
             } catch (error) {
-                // 优雅兜底：如网络异常，生成高质量本地结构化解析确保演示体验不中断
                 const fallback = {
                     bookTitle: query.includes('《') ? query : `《${query}》深度精读`,
                     coreInsight: `真正决定长期复利的并非单点努力，而是构建一套顺应底层规律、具备自我进化能力的认知与决策系统。`,
@@ -2973,7 +2693,6 @@
             showToast('精读笔记已复制到剪贴板！', 'success');
         }
 
-        // 随书深度问答助教 (Pro 专属功能)
         async function askBookTutor(presetQuestion) {
             const book = appState.activeBook;
             if (!book) return;
@@ -2992,7 +2711,6 @@
             const historyEl = document.getElementById('tutorChatHistory');
             const sendBtn = document.getElementById('tutorSendBtn');
 
-            // 添加用户消息气泡
             historyEl.innerHTML += `
                 <div class="flex items-start justify-end gap-2.5 text-sm">
                     <div class="p-3 rounded-xl bg-ink text-paper max-w-[85%] leading-relaxed">
@@ -3001,7 +2719,6 @@
                 </div>
             `;
 
-            // 添加 AI 加载占位气泡
             const loadingId = 'tutor-loading-' + Date.now();
             historyEl.innerHTML += `
                 <div id="${loadingId}" class="flex items-start gap-2.5 text-sm">
@@ -3024,7 +2741,7 @@
                     systemInstruction: { parts: [{ text: systemPrompt }] }
                 });
                 const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || `结合《${book.title}》的核心原则，建议您首先回归“${book.models[0].name}”，剥离短期情绪噪音，在实践中通过小步验证来建立长期确定性。`;
-                
+
                 const loadingNode = document.getElementById(loadingId);
                 if (loadingNode) {
                     loadingNode.innerHTML = `
@@ -3062,7 +2779,7 @@
         }
 
         // ==========================================
-        // 9. 通用工具函数 (剪贴板、Toast提示、防XSS)
+        // 8. 通用工具函数 (剪贴板、Toast提示、防XSS)
         // ==========================================
         function copyTextToClipboard(text) {
             const textarea = document.createElement('textarea');
@@ -3086,7 +2803,7 @@
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-            
+
             let bgClass = 'bg-ink text-paper border-stone-700';
             let iconName = 'info';
             if (type === 'success') {
@@ -3100,7 +2817,7 @@
             toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium max-w-sm transition-all duration-300 transform translate-y-2 opacity-0 ${bgClass}`;
             toast.innerHTML = `
                 <i data-lucide="${iconName}" class="w-4 h-4 shrink-0 text-amber-400"></i>
-                <span>${message}</span>
+                <span>${escapeHtml(message)}</span>
             `;
 
             container.appendChild(toast);
@@ -3117,7 +2834,7 @@
         }
 
         // ==========================================
-        // 10. 我的书架 (My Bookshelf) 管理与持久化逻辑
+        // 9. 我的书架 (My Bookshelf) 管理与持久化逻辑
         // ==========================================
         function loadBookshelfFromStorage() {
             try {
@@ -3125,7 +2842,6 @@
                 if (saved) {
                     appState.bookshelf = JSON.parse(saved);
                 } else {
-                    // 默认预置《纳瓦尔宝典》方便用户初次体验
                     appState.bookshelf = [{
                         id: 'naval',
                         addedAt: new Date().toLocaleDateString('zh-CN')
@@ -3165,6 +2881,7 @@
 
             saveBookshelfToStorage();
             updateBookshelfUI();
+            updateProfileUI();
             renderBooksGrid();
             updateModalShelfButton();
         }
@@ -3282,13 +2999,14 @@
             appState.bookshelf = [];
             saveBookshelfToStorage();
             updateBookshelfUI();
+            updateProfileUI();
             renderBooksGrid();
             updateModalShelfButton();
             showToast('已清空我的书架', 'info');
         }
 
         // ==========================================
-        // 11. 个人中心 (Profile Center) 管理与持久化逻辑
+        // 10. 个人中心 (Profile Center) 管理与持久化逻辑
         // ==========================================
         function loadProfileFromStorage() {
             try {
@@ -3445,7 +3163,7 @@
         }
 
         // ==========================================
-        // 12. 分类筛选、搜索输入与页面初始化
+        // 11. 分类筛选、搜索输入与页面初始化
         // ==========================================
         function bindEvents() {
             document.querySelectorAll('.cat-btn').forEach(btn => {

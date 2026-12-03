@@ -1,3 +1,4 @@
+import { supabase } from '../lib/supabase-client';。
 import React, { useState } from 'react';
 import { Book, Sparkles, ChevronLeft, ChevronRight, Star, ArrowRight, ShieldCheck, Zap, BookOpen, ThumbsUp, MessageSquare, Share2, Send, Image as ImageIcon, FileText } from 'lucide-react';
 
@@ -498,7 +499,7 @@ const CoCreationSquare: React.FC = () => {
 
 // --- 主页面整合组件 ---
 export default function BookAnalysisApp() {
-  const [selectedBook, setSelectedBook] = useState<BookItem | null>(null);
+  const [selectedBook, setSelectedBook] = useState<BookItem | null>(null);React.useEffect(() => { async function testConnection() { const { data, error } = await supabase.from('books').select('*'); if (error) console.error('Supabase connection error:', error.message); else console.log('Supabase connected successfully:', data); } testConnection(); }, []);
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-sans selection:bg-[#F9F6F0] selection:text-[#C5A059]">

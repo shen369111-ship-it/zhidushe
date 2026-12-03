@@ -1,3 +1,5 @@
+已将微信支付与支付宝收款码的归属互换：现在微信支付默认显示 IMG_0485.jpeg，支付宝切换显示 IMG_0486.jpeg。
+完整单文件代码（直接覆盖 GitHub 仓库的 index.html）
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -328,7 +330,7 @@
               <div class="w-44 h-44 rounded-lg overflow-hidden bg-white flex items-center justify-center">
                 <img
                   id="payQrImg"
-                  src="https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0486.jpeg"
+                  src="https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0485.jpeg"
                   alt="收款二维码"
                   class="w-full h-full object-contain"
                 />
@@ -508,11 +510,11 @@
 
   <script>
     // ==========================================
-    // 1. 专属收款码与套餐配置（已绑定你的 GitHub 收款码原图）
+    // 1. 专属收款码与套餐配置（微信/支付宝已互换）
     // ==========================================
     const PAYMENT_CONFIG = {
-      wechatQr: "https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0486.jpeg",
-      alipayQr: "https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0485.jpeg",
+      wechatQr: "https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0485.jpeg",
+      alipayQr: "https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0486.jpeg",
       plans: {
         monthly: { id: "monthly", name: "月度探索版 (30天)", price: "29.00", label: "PRO 月度会员" },
         yearly:  { id: "yearly",  name: "年度智库版 (365天)", price: "129.00", label: "PRO 年度会员" },
@@ -637,7 +639,7 @@
     let supabaseClient = null;
 
     function initApp() {
-      const saved = localStorage.getItem("mindbrief_state_v4");
+      const saved = localStorage.getItem("mindbrief_state_v5");
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -650,8 +652,8 @@
       document.getElementById("sbUrlInput").value = sbUrl;
       document.getElementById("sbKeyInput").value = sbKey;
 
-      const savedWechat = localStorage.getItem("qr_wechat") || PAYMENT_CONFIG.wechatQr;
-      const savedAlipay = localStorage.getItem("qr_alipay") || PAYMENT_CONFIG.alipayQr;
+      const savedWechat = localStorage.getItem("qr_wechat_v5") || PAYMENT_CONFIG.wechatQr;
+      const savedAlipay = localStorage.getItem("qr_alipay_v5") || PAYMENT_CONFIG.alipayQr;
       document.getElementById("wechatQrInput").value = savedWechat;
       document.getElementById("alipayQrInput").value = savedAlipay;
 
@@ -663,7 +665,7 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem("mindbrief_state_v4", JSON.stringify({
+      localStorage.setItem("mindbrief_state_v5", JSON.stringify({
         nickname: appState.nickname,
         focus: appState.focus,
         isPro: appState.isPro,
@@ -723,8 +725,8 @@
       const qrImg = document.getElementById("payQrImg");
       const hint = document.getElementById("payChannelHint");
 
-      const wechatUrl = localStorage.getItem("qr_wechat") || PAYMENT_CONFIG.wechatQr;
-      const alipayUrl = localStorage.getItem("qr_alipay") || PAYMENT_CONFIG.alipayQr;
+      const wechatUrl = localStorage.getItem("qr_wechat_v5") || PAYMENT_CONFIG.wechatQr;
+      const alipayUrl = localStorage.getItem("qr_alipay_v5") || PAYMENT_CONFIG.alipayQr;
 
       if (method === "wechat") {
         wechatBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#07C160] text-white shadow-xs transition";
@@ -787,8 +789,8 @@
     function saveQrConfig() {
       const w = document.getElementById("wechatQrInput").value.trim();
       const a = document.getElementById("alipayQrInput").value.trim();
-      if (w) localStorage.setItem("qr_wechat", w);
-      if (a) localStorage.setItem("qr_alipay", a);
+      if (w) localStorage.setItem("qr_wechat_v5", w);
+      if (a) localStorage.setItem("qr_alipay_v5", a);
       alert("微信与支付宝收款码链接已更新！");
     }
 
@@ -1327,3 +1329,4 @@
   </script>
 </body>
 </html>
+

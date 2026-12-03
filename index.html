@@ -26,6 +26,12 @@
       border: 1px solid #EAE5DC;
       box-shadow: 0 4px 20px -10px rgba(20, 83, 60, 0.08);
     }
+    .tap-btn {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .tap-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -38,10 +44,18 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- 轻量浮动通知 Toast -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-[70] pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-[#1A1A1A] text-white text-xs font-semibold shadow-xl border border-white/15 flex items-center gap-2">
+      <span id="toastIcon">✓</span>
+      <span id="toastText">操作已完成</span>
+    </div>
+  </div>
+
   <!-- 顶部导航栏 -->
   <header class="sticky top-0 z-30 bg-[#FBF9F5]/95 backdrop-blur-md border-b border-[#EAE5DC]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
-      <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+      <div class="tap-btn flex items-center gap-2.5 shrink-0 cursor-pointer" onclick="window.scrollTo({top:0, behavior:'smooth'})">
         <div class="w-9 h-9 rounded-xl emerald-btn text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm">
           智
         </div>
@@ -61,24 +75,33 @@
             type="text"
             placeholder="搜索书名、作者或书社笔记..."
             oninput="filterBooks()"
-            class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-[#E5DFD5] rounded-full focus:outline-none focus:border-[#14533C] transition"
+            class="w-full pl-9 pr-8 py-2 text-sm bg-white border border-[#E5DFD5] rounded-full focus:outline-none focus:border-[#14533C] focus:ring-2 focus:ring-[#14533C]/10 transition"
           />
           <span class="absolute left-3 top-2.5 text-gray-400 text-sm">🔍</span>
+          <button
+            id="clearSearchBtn"
+            type="button"
+            onclick="clearSearchInput()"
+            class="hidden absolute right-2.5 top-2 text-xs text-gray-400 hover:text-gray-700 px-1"
+            title="清空搜索"
+          >✕</button>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <button
+          type="button"
           onclick="openComposerModal()"
-          class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F3EFE6] hover:bg-[#EAE3D2] border border-[#E2D9C5] text-xs sm:text-sm font-semibold text-[#14533C] transition"
+          class="tap-btn flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F3EFE6] hover:bg-[#EAE3D2] border border-[#E2D9C5] text-xs sm:text-sm font-semibold text-[#14533C] cursor-pointer"
         >
           <span>✍️</span>
           <span>发书帖</span>
         </button>
 
         <button
+          type="button"
           onclick="openShelfDrawer()"
-          class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-[#E5DFD5] hover:border-[#14533C] text-xs sm:text-sm font-medium text-gray-800 transition shadow-2xs"
+          class="tap-btn flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-[#E5DFD5] hover:border-[#14533C] text-xs sm:text-sm font-medium text-gray-800 shadow-2xs cursor-pointer"
         >
           <span>📚</span>
           <span class="hidden sm:inline">我的书架</span>
@@ -86,8 +109,9 @@
         </button>
 
         <button
+          type="button"
           onclick="openProfileModal()"
-          class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white border border-[#E5DFD5] hover:border-[#14533C] text-xs sm:text-sm font-medium text-gray-800 transition"
+          class="tap-btn flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white border border-[#E5DFD5] hover:border-[#14533C] text-xs sm:text-sm font-medium text-gray-800 cursor-pointer"
         >
           <span>👤</span>
           <span id="navUserName" class="max-w-[76px] truncate hidden sm:inline">终身学习者</span>
@@ -95,9 +119,10 @@
         </button>
 
         <button
+          type="button"
           id="navProBtn"
           onclick="openProModal()"
-          class="flex items-center gap-1 px-3 sm:px-3.5 py-1.5 rounded-full gold-gradient text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 transition"
+          class="tap-btn flex items-center gap-1 px-3 sm:px-3.5 py-1.5 rounded-full gold-gradient text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 cursor-pointer"
         >
           <span>✨ 升级 Pro</span>
         </button>
@@ -122,19 +147,21 @@
       </p>
 
       <!-- AI 深度拆解输入框 -->
-      <div class="bg-white p-2 rounded-2xl shadow-sm border border-[#E5DFD5] flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto">
+      <div class="bg-white p-2 rounded-2xl shadow-sm border border-[#E5DFD5] focus-within:border-[#14533C] focus-within:ring-2 focus-within:ring-[#14533C]/10 flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto transition">
         <div class="flex-1 flex items-center px-3">
           <span class="text-gray-400 mr-2">📖</span>
           <input
             id="aiBookInput"
             type="text"
+            onkeydown="if(event.key==='Enter') handleAiAnalyze()"
             placeholder="输入任意书名，如：《原则》《纳瓦尔宝典》《三体》《反脆弱》..."
             class="w-full py-2 text-sm focus:outline-none text-gray-800"
           />
         </div>
         <button
+          type="button"
           onclick="handleAiAnalyze()"
-          class="emerald-btn text-white px-6 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition shrink-0"
+          class="tap-btn emerald-btn text-white px-6 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
         >
           <span>✨ 生成深度精读</span>
         </button>
@@ -142,15 +169,15 @@
 
       <div class="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-gray-500">
         <span>热门深度精读：</span>
-        <button onclick="quickRead('纳瓦尔宝典')" class="hover:text-[#14533C] underline font-medium text-[#14533C]">《纳瓦尔宝典》</button>
-        <button onclick="quickRead('反脆弱')" class="hover:text-[#14533C] underline font-medium text-[#14533C]">《反脆弱》</button>
-        <button onclick="quickRead('原则')" class="hover:text-[#14533C] underline">《原则》</button>
-        <button onclick="quickRead('思考，快与慢')" class="hover:text-[#14533C] underline">《思考，快与慢》</button>
+        <button type="button" onclick="quickRead('纳瓦尔宝典')" class="tap-btn hover:text-[#14533C] underline font-medium text-[#14533C] cursor-pointer">《纳瓦尔宝典》</button>
+        <button type="button" onclick="quickRead('反脆弱')" class="tap-btn hover:text-[#14533C] underline font-medium text-[#14533C] cursor-pointer">《反脆弱》</button>
+        <button type="button" onclick="quickRead('原则')" class="tap-btn hover:text-[#14533C] underline cursor-pointer">《原则》</button>
+        <button type="button" onclick="quickRead('思考，快与慢')" class="tap-btn hover:text-[#14533C] underline cursor-pointer">《思考，快与慢》</button>
         <span id="quotaDisplay" class="ml-2 text-emerald-700 font-medium">免费体验额度：今日 AI 拆书剩余 1/1 次 · 云端书架上限 5 本</span>
       </div>
     </div>
 
-    <!-- 紧凑无限轮换推荐书库（常驻 6 本，不无限撑高页面） -->
+    <!-- 紧凑无限轮换推荐书库 -->
     <section class="mt-12">
       <div class="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#EAE5DC] pb-3.5">
         <div>
@@ -165,16 +192,17 @@
 
         <div class="flex flex-wrap items-center gap-1.5">
           <div id="categoryTabs" class="flex flex-wrap gap-1.5">
-            <button onclick="setCategory('全部精选')" class="cat-btn active px-3 py-1 rounded-full text-xs font-semibold bg-[#14533C] text-white">全部</button>
-            <button onclick="setCategory('商业与战略')" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]">商业</button>
-            <button onclick="setCategory('心理学与认知')" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]">心理</button>
-            <button onclick="setCategory('科学与AI')" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]">科技</button>
-            <button onclick="setCategory('哲学与历史')" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]">哲史</button>
+            <button type="button" onclick="setCategory('全部精选')" class="tap-btn cat-btn active px-3 py-1 rounded-full text-xs font-semibold bg-[#14533C] text-white cursor-pointer">全部</button>
+            <button type="button" onclick="setCategory('商业与战略')" class="tap-btn cat-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C] cursor-pointer">商业</button>
+            <button type="button" onclick="setCategory('心理学与认知')" class="tap-btn cat-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C] cursor-pointer">心理</button>
+            <button type="button" onclick="setCategory('科学与AI')" class="tap-btn cat-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C] cursor-pointer">科技</button>
+            <button type="button" onclick="setCategory('哲学与历史')" class="tap-btn cat-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C] cursor-pointer">哲史</button>
           </div>
 
           <button
+            type="button"
             onclick="refreshNewBatchBooks()"
-            class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F3EFE6] hover:bg-[#E7DFCE] text-[#7A6224] border border-[#DFD5BE] flex items-center gap-1 transition"
+            class="tap-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F3EFE6] hover:bg-[#E7DFCE] text-[#7A6224] border border-[#DFD5BE] flex items-center gap-1 cursor-pointer"
           >
             <span>🔄 无限换一批</span>
           </button>
@@ -193,13 +221,13 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="setClubFilter('all')" id="clubFilterAll" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#14533C] text-white">全部</button>
-          <button onclick="setClubFilter('short')" id="clubFilterShort" class="px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700">短文</button>
-          <button onclick="setClubFilter('long')" id="clubFilterLong" class="px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700">长文</button>
-          <button onclick="rotateClubPage()" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#F3EFE6] text-[#7A6224] border border-[#E2D9C5]">
+          <button type="button" onclick="setClubFilter('all')" id="clubFilterAll" class="tap-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#14533C] text-white cursor-pointer">全部</button>
+          <button type="button" onclick="setClubFilter('short')" id="clubFilterShort" class="tap-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C] cursor-pointer">短文</button>
+          <button type="button" onclick="setClubFilter('long')" id="clubFilterLong" class="tap-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C] cursor-pointer">长文</button>
+          <button type="button" onclick="rotateClubPage()" class="tap-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#F3EFE6] hover:bg-[#E7DFCE] text-[#7A6224] border border-[#E2D9C5] cursor-pointer">
             🔄 换一批动态
           </button>
-          <button onclick="openComposerModal()" class="gold-gradient text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-xs">
+          <button type="button" onclick="openComposerModal()" class="tap-btn gold-gradient text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-xs cursor-pointer">
             + 发长短文/图片
           </button>
         </div>
@@ -214,10 +242,10 @@
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
       <span>智读社 MINDBRIEF AI · 洞察思想底层逻辑</span>
       <div class="flex items-center gap-4">
-        <button onclick="openComposerModal()" class="hover:text-gray-900">发布书社文章</button>
-        <button onclick="openShelfDrawer()" class="hover:text-gray-900">我的书架</button>
-        <button onclick="openProfileModal()" class="hover:text-gray-900">个人中心与云端同步</button>
-        <button onclick="openProModal()" class="hover:text-gray-900">会员权益与开通</button>
+        <button type="button" onclick="openComposerModal()" class="hover:text-gray-900 cursor-pointer">发布书社文章</button>
+        <button type="button" onclick="openShelfDrawer()" class="hover:text-gray-900 cursor-pointer">我的书架</button>
+        <button type="button" onclick="openProfileModal()" class="hover:text-gray-900 cursor-pointer">个人中心与云端同步</button>
+        <button type="button" onclick="openProModal()" class="hover:text-gray-900 cursor-pointer">会员权益与开通</button>
       </div>
     </div>
   </footer>
@@ -228,6 +256,11 @@
   <div id="readerModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-5">
     <div class="absolute inset-0 bg-black/60 backdrop-blur-xs" onclick="closeReaderModal()"></div>
     <div class="relative bg-[#FBF9F5] w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl border border-[#E5DFD5] flex flex-col overflow-hidden">
+      <!-- 阅读进度条 -->
+      <div class="w-full h-1 bg-[#EAE5DC] shrink-0">
+        <div id="readerProgressBar" class="h-full bg-[#14533C] transition-all duration-150" style="width: 0%;"></div>
+      </div>
+
       <!-- 顶栏 -->
       <div class="px-6 py-4 bg-white border-b border-[#EAE5DC] flex items-center justify-between gap-3">
         <div>
@@ -238,40 +271,44 @@
           <h3 id="readerTitle" class="text-xl sm:text-2xl font-extrabold text-gray-900 mt-1">纳瓦尔宝典</h3>
           <p id="readerAuthor" class="text-xs text-gray-500">埃里克·乔根森 · 智读社深度研读报告</p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button onclick="shareCurrentBookSummary()" class="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-[#F3EFE6] hover:bg-[#E7DFCE] text-[#7A6224] text-xs font-semibold">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" onclick="toggleReaderFontSize()" id="readerFontBtn" class="tap-btn px-2.5 py-1.5 rounded-lg bg-[#F7F4EE] hover:bg-[#EFECE4] border border-[#E5DFD5] text-xs font-semibold text-gray-700 cursor-pointer" title="切换字号">
+            A+
+          </button>
+          <button type="button" onclick="shareCurrentBookSummary()" class="tap-btn hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-[#F3EFE6] hover:bg-[#E7DFCE] text-[#7A6224] text-xs font-semibold cursor-pointer">
             🔁 分享精读
           </button>
-          <button id="readerShelfBtn" onclick="toggleCurrentBookShelf()" class="px-3 py-1.5 rounded-lg border border-[#14533C] text-[#14533C] text-xs font-semibold">
+          <button type="button" id="readerShelfBtn" onclick="toggleCurrentBookShelf()" class="tap-btn px-3 py-1.5 rounded-lg border border-[#14533C] text-[#14533C] text-xs font-semibold cursor-pointer">
             + 加入书架
           </button>
-          <button onclick="closeReaderModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center">✕</button>
+          <button type="button" onclick="closeReaderModal()" class="tap-btn w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center cursor-pointer">✕</button>
         </div>
       </div>
 
       <!-- 快捷目录锚点条 -->
       <div class="px-6 py-2 bg-[#F7F4EE] border-b border-[#EAE5DC] flex items-center gap-4 overflow-x-auto text-[11px] font-semibold text-gray-600 shrink-0">
-        <a href="#sec_overview" class="hover:text-[#14533C] whitespace-nowrap">01. 背景与核心题眼</a>
-        <a href="#sec_pillars" class="hover:text-[#14533C] whitespace-nowrap">02. 六大底层逻辑拆解</a>
-        <a href="#sec_models" class="hover:text-[#14533C] whitespace-nowrap">03. 思维模型与术语</a>
-        <a href="#sec_quotes" class="hover:text-[#14533C] whitespace-nowrap">04. 原声金句深析</a>
-        <a href="#sec_action" class="hover:text-[#14533C] whitespace-nowrap">05. 落地行动清单</a>
+        <button type="button" onclick="scrollReaderTo('sec_overview')" class="hover:text-[#14533C] whitespace-nowrap cursor-pointer">01. 背景与核心题眼</button>
+        <button type="button" onclick="scrollReaderTo('sec_pillars')" class="hover:text-[#14533C] whitespace-nowrap cursor-pointer">02. 六大底层逻辑拆解</button>
+        <button type="button" onclick="scrollReaderTo('sec_models')" class="hover:text-[#14533C] whitespace-nowrap cursor-pointer">03. 思维模型与术语</button>
+        <button type="button" onclick="scrollReaderTo('sec_quotes')" class="hover:text-[#14533C] whitespace-nowrap cursor-pointer">04. 原声金句深析</button>
+        <button type="button" onclick="scrollReaderTo('sec_action')" class="hover:text-[#14533C] whitespace-nowrap cursor-pointer">05. 落地行动清单</button>
       </div>
 
       <!-- 深度精读正文滚动区 -->
-      <div id="readerContent" class="flex-1 overflow-y-auto p-6 sm:p-8 space-y-7 text-sm sm:text-[15px] leading-7 text-gray-800"></div>
+      <div id="readerContent" onscroll="updateReaderProgress()" class="flex-1 overflow-y-auto p-6 sm:p-8 space-y-7 text-sm sm:text-[15px] leading-7 text-gray-800"></div>
 
       <!-- 底部读书笔记区 -->
       <div class="p-4 bg-white border-t border-[#EAE5DC]">
-        <label class="block text-xs font-bold text-gray-700 mb-1.5">📝 我的批注与行动心得（自动同步至「我的书架」）</label>
+        <label class="block text-xs font-bold text-gray-700 mb-1.5">📝 我的批注与行动心得（按 Enter 快速保存并同步至书架）</label>
         <div class="flex gap-2">
           <input
             id="readerNoteInput"
             type="text"
+            onkeydown="if(event.key==='Enter') saveBookNote()"
             placeholder="写下读完这篇深度拆解后，你准备本周立刻执行的一条改变..."
             class="flex-1 px-3 py-2 text-xs border border-[#E5DFD5] rounded-lg focus:outline-none focus:border-[#14533C]"
           />
-          <button onclick="saveBookNote()" class="emerald-btn text-white px-4 py-2 rounded-lg text-xs font-semibold shrink-0">
+          <button type="button" onclick="saveBookNote()" class="tap-btn emerald-btn text-white px-4 py-2 rounded-lg text-xs font-semibold shrink-0 cursor-pointer">
             保存笔记
           </button>
         </div>
@@ -290,7 +327,7 @@
           <h3 class="text-lg font-bold">✍️ 发布书社长短文与图片</h3>
           <p class="text-xs text-emerald-100 mt-0.5">分享短评金句、深度长文或阅读实拍图</p>
         </div>
-        <button onclick="closeComposerModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+        <button type="button" onclick="closeComposerModal()" class="tap-btn w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <div class="flex-1 overflow-y-auto p-6 space-y-4 text-sm">
@@ -326,7 +363,7 @@
         <div class="p-4 rounded-xl bg-[#FBF9F5] border border-[#EAE5DC] space-y-3">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold text-gray-800">🖼️ 添加配图（图片链接或本地选图）</label>
-            <button type="button" onclick="clearComposerImage()" class="text-[11px] text-red-600 hover:underline">清除图片</button>
+            <button type="button" onclick="clearComposerImage()" class="text-[11px] text-red-600 hover:underline cursor-pointer">清除图片</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input
@@ -336,7 +373,7 @@
               oninput="previewUrlImage()"
               class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-mono"
             />
-            <label class="flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-dashed border-[#14533C] text-[#14533C] rounded-lg text-xs font-semibold cursor-pointer hover:bg-emerald-50/50">
+            <label class="tap-btn flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-dashed border-[#14533C] text-[#14533C] rounded-lg text-xs font-semibold cursor-pointer hover:bg-emerald-50/50">
               <span>📁 从设备选择图片</span>
               <input id="postImageFileInput" type="file" accept="image/*" onchange="handleLocalImageUpload(event)" class="hidden" />
             </label>
@@ -348,8 +385,8 @@
       </div>
 
       <div class="px-6 py-4 bg-white border-t border-[#EAE5DC] flex items-center justify-end gap-2.5">
-        <button onclick="closeComposerModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-xs font-semibold text-gray-700">取消</button>
-        <button onclick="submitClubPost()" class="emerald-btn text-white px-6 py-2 rounded-xl text-xs font-bold shadow-xs">
+        <button type="button" onclick="closeComposerModal()" class="tap-btn px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 cursor-pointer">取消</button>
+        <button type="button" onclick="submitClubPost()" class="tap-btn emerald-btn text-white px-6 py-2 rounded-xl text-xs font-bold shadow-xs cursor-pointer">
           发布到书社广场
         </button>
       </div>
@@ -364,7 +401,7 @@
     <div class="relative bg-white w-full max-w-2xl max-h-[88vh] rounded-2xl shadow-2xl border border-[#E5DFD5] overflow-hidden flex flex-col">
       <div class="px-6 py-4 border-b border-[#EAE5DC] flex items-center justify-between bg-[#FBF9F5]">
         <div id="detailMetaBadge" class="text-xs font-bold text-[#14533C]">深度长文</div>
-        <button onclick="closePostDetailModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center">✕</button>
+        <button type="button" onclick="closePostDetailModal()" class="tap-btn w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center cursor-pointer">✕</button>
       </div>
       <div id="postDetailBody" class="flex-1 overflow-y-auto p-6 space-y-5"></div>
     </div>
@@ -385,15 +422,15 @@
           </div>
           <p class="text-xs text-emerald-100 mt-1">免费版支持同步最多 5 本藏书 · Pro 会员解锁无限云端书库</p>
         </div>
-        <button onclick="closeShelfDrawer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg">✕</button>
+        <button type="button" onclick="closeShelfDrawer()" class="tap-btn w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg cursor-pointer">✕</button>
       </div>
 
       <div class="px-6 py-3 bg-white border-b border-[#EAE5DC] flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-xs">
-          <button onclick="setShelfFilter('all')" id="shelfTabAll" class="px-3 py-1 rounded-full bg-[#14533C] text-white font-medium">全部藏书</button>
-          <button onclick="setShelfFilter('noted')" id="shelfTabNoted" class="px-3 py-1 rounded-full bg-[#F3EFE6] text-gray-700 font-medium">已写笔记</button>
+          <button type="button" onclick="setShelfFilter('all')" id="shelfTabAll" class="tap-btn px-3 py-1 rounded-full bg-[#14533C] text-white font-medium cursor-pointer">全部藏书</button>
+          <button type="button" onclick="setShelfFilter('noted')" id="shelfTabNoted" class="tap-btn px-3 py-1 rounded-full bg-[#F3EFE6] text-gray-700 font-medium cursor-pointer">已写笔记</button>
         </div>
-        <button onclick="syncToCloudNow()" class="text-xs text-[#14533C] font-semibold hover:underline flex items-center gap-1">
+        <button type="button" onclick="syncToCloudNow()" class="tap-btn text-xs text-[#14533C] font-semibold hover:underline flex items-center gap-1 cursor-pointer">
           <span>☁️ 立即云同步</span>
         </button>
       </div>
@@ -402,7 +439,7 @@
 
       <div class="p-4 bg-white border-t border-[#EAE5DC] flex items-center justify-between">
         <span class="text-xs text-gray-500">当前读者：<strong id="drawerUserLabel" class="text-gray-800">终身学习者</strong></span>
-        <button onclick="closeShelfDrawer()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700">
+        <button type="button" onclick="closeShelfDrawer()" class="tap-btn px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 cursor-pointer">
           返回书库继续挑书
         </button>
       </div>
@@ -423,14 +460,14 @@
           </div>
           <p class="text-xs text-gray-300 mt-1">解锁全站 PRO 经典书库 + 无限云端书架扩容 + 无限次 AI 深度拆解</p>
         </div>
-        <button onclick="closeProModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg">✕</button>
+        <button type="button" onclick="closeProModal()" class="tap-btn w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg cursor-pointer">✕</button>
       </div>
 
       <div class="flex-1 overflow-y-auto p-6 space-y-5">
         <div>
           <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">1. 选择适合你的知识投资方案</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div onclick="selectPlan('monthly')" id="plan_monthly" class="plan-card cursor-pointer rounded-xl p-4 border-2 border-gray-200 bg-[#FBF9F5] transition">
+            <div onclick="selectPlan('monthly')" id="plan_monthly" class="tap-btn plan-card cursor-pointer rounded-xl p-4 border-2 border-gray-200 bg-[#FBF9F5]">
               <div class="text-xs font-bold text-gray-500">月度探索版</div>
               <div class="mt-1 flex items-baseline gap-1">
                 <span class="text-xs font-bold text-gray-900">¥</span>
@@ -440,7 +477,7 @@
               <p class="text-[11px] text-gray-500 mt-2">适合短期密集攻克特定领域书单</p>
             </div>
 
-            <div onclick="selectPlan('yearly')" id="plan_yearly" class="plan-card cursor-pointer relative rounded-xl p-4 border-2 border-[#D4AF37] bg-[#FFFDF7] shadow-sm transition">
+            <div onclick="selectPlan('yearly')" id="plan_yearly" class="tap-btn plan-card cursor-pointer relative rounded-xl p-4 border-2 border-[#D4AF37] bg-[#FFFDF7] shadow-sm">
               <span class="absolute -top-2.5 right-3 px-2 py-0.5 text-[10px] font-bold rounded-full gold-gradient text-white">最受欢迎 · 省63%</span>
               <div class="text-xs font-bold text-[#9A7B2C]">年度智库版</div>
               <div class="mt-1 flex items-baseline gap-1">
@@ -451,7 +488,7 @@
               <p class="text-[11px] text-gray-600 mt-2">折合 ¥0.35/天，全年无限书架畅读</p>
             </div>
 
-            <div onclick="selectPlan('lifetime')" id="plan_lifetime" class="plan-card cursor-pointer rounded-xl p-4 border-2 border-gray-200 bg-[#FBF9F5] transition">
+            <div onclick="selectPlan('lifetime')" id="plan_lifetime" class="tap-btn plan-card cursor-pointer rounded-xl p-4 border-2 border-gray-200 bg-[#FBF9F5]">
               <div class="text-xs font-bold text-[#14533C]">终身创始黑金</div>
               <div class="mt-1 flex items-baseline gap-1">
                 <span class="text-xs font-bold text-gray-900">¥</span>
@@ -467,10 +504,10 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <span class="text-xs font-bold text-gray-700">2. 选择支付方式并扫码付款</span>
             <div class="flex gap-2">
-              <button id="payTabWechat" onclick="switchPayMethod('wechat')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#07C160] text-white shadow-xs transition">
+              <button type="button" id="payTabWechat" onclick="switchPayMethod('wechat')" class="tap-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#07C160] text-white shadow-xs cursor-pointer">
                 微信支付
               </button>
-              <button id="payTabAlipay" onclick="switchPayMethod('alipay')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 transition">
+              <button type="button" id="payTabAlipay" onclick="switchPayMethod('alipay')" class="tap-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 cursor-pointer">
                 支付宝
               </button>
             </div>
@@ -503,7 +540,7 @@
                   <div class="text-[10px] text-gray-400">专属订单编号（付款请备注此单号）</div>
                   <div id="checkoutOrderNo" class="font-mono font-bold text-gray-800">MB202612038891</div>
                 </div>
-                <button onclick="copyOrderNo()" class="px-2.5 py-1 rounded bg-gray-100 hover:bg-gray-200 text-[11px] font-semibold text-gray-700 shrink-0">
+                <button type="button" onclick="copyOrderNo()" class="tap-btn px-2.5 py-1 rounded bg-gray-100 hover:bg-gray-200 text-[11px] font-semibold text-gray-700 shrink-0 cursor-pointer">
                   复制单号
                 </button>
               </div>
@@ -514,10 +551,11 @@
               </label>
 
               <button
+                type="button"
                 id="completePayBtn"
                 disabled
                 onclick="completePaymentAction()"
-                class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gray-300 cursor-not-allowed transition"
+                class="tap-btn w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gray-300 cursor-not-allowed"
               >
                 请先勾选“已完成扫码付款”后激活会员
               </button>
@@ -542,11 +580,11 @@
           </div>
           <p class="text-xs text-emerald-100 mt-1">智读社 MindBrief AI 个人知识档案与云端同步中心</p>
         </div>
-        <button onclick="closeProfileModal()" class="text-white/80 hover:text-white text-xl">✕</button>
+        <button type="button" onclick="closeProfileModal()" class="tap-btn text-white/80 hover:text-white text-xl cursor-pointer">✕</button>
       </div>
 
       <div class="grid grid-cols-3 gap-3 p-5 bg-[#FBF9F5] border-b border-[#EAE5DC]">
-        <button onclick="closeProfileModal(); openShelfDrawer();" class="bg-white p-3 rounded-xl border border-[#E5DFD5] hover:border-[#14533C] text-center transition cursor-pointer group">
+        <button type="button" onclick="closeProfileModal(); openShelfDrawer();" class="tap-btn bg-white p-3 rounded-xl border border-[#E5DFD5] hover:border-[#14533C] text-center cursor-pointer group">
           <div id="statShelfCount" class="text-xl font-extrabold text-gray-900 group-hover:text-[#14533C]">1</div>
           <div class="text-xs text-[#14533C] font-semibold mt-0.5">书架藏书 ↗</div>
         </button>
@@ -574,8 +612,8 @@
               <input id="authPassword" type="password" placeholder="设置/输入密码（至少6位）" class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg" />
             </div>
             <div class="flex gap-2">
-              <button onclick="handleEmailLogin()" class="flex-1 emerald-btn text-white py-2 rounded-lg text-xs font-semibold">邮箱登录</button>
-              <button onclick="handleEmailSignUp()" class="flex-1 bg-white border border-[#14533C] text-[#14533C] py-2 rounded-lg text-xs font-semibold">注册新账号</button>
+              <button type="button" onclick="handleEmailLogin()" class="tap-btn flex-1 emerald-btn text-white py-2 rounded-lg text-xs font-semibold cursor-pointer">邮箱登录</button>
+              <button type="button" onclick="handleEmailSignUp()" class="tap-btn flex-1 bg-white border border-[#14533C] text-[#14533C] py-2 rounded-lg text-xs font-semibold cursor-pointer">注册新账号</button>
             </div>
           </div>
 
@@ -583,7 +621,7 @@
             <div class="text-xs">
               已登录账号：<strong id="loggedInEmailText" class="text-[#14533C]"></strong>
             </div>
-            <button onclick="handleEmailLogout()" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100">
+            <button type="button" onclick="handleEmailLogout()" class="tap-btn px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100 cursor-pointer">
               退出当前账号
             </button>
           </div>
@@ -607,8 +645,8 @@
             </div>
           </div>
           <div class="flex gap-2">
-            <button onclick="saveProfileSettings()" class="emerald-btn text-white px-4 py-2 rounded-lg text-xs font-semibold">保存个人设置</button>
-            <button onclick="resetNewVisitor()" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 text-xs hover:bg-gray-50">重置为新访客</button>
+            <button type="button" onclick="saveProfileSettings()" class="tap-btn emerald-btn text-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">保存个人设置</button>
+            <button type="button" onclick="resetNewVisitor()" class="tap-btn px-4 py-2 rounded-lg border border-gray-300 text-gray-600 text-xs hover:bg-gray-50 cursor-pointer">重置为新访客</button>
           </div>
         </div>
 
@@ -623,7 +661,7 @@
               <label class="block text-gray-500 mb-1">支付宝收款码图片 URL</label>
               <input id="alipayQrInput" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
             </div>
-            <button onclick="saveQrConfig()" class="px-4 py-2 rounded-lg bg-[#9A7B2C] text-white font-semibold">保存收款码设置</button>
+            <button type="button" onclick="saveQrConfig()" class="tap-btn px-4 py-2 rounded-lg bg-[#9A7B2C] text-white font-semibold cursor-pointer">保存收款码设置</button>
           </div>
         </div>
 
@@ -643,10 +681,10 @@
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div class="flex gap-2">
-                <button onclick="saveSupabaseConfig()" class="emerald-btn text-white px-4 py-2 rounded-lg text-xs font-semibold">保存并连接云端</button>
-                <button onclick="syncToCloudNow()" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-xs font-semibold hover:bg-gray-50">立即双向同步</button>
+                <button type="button" onclick="saveSupabaseConfig()" class="tap-btn emerald-btn text-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">保存并连接云端</button>
+                <button type="button" onclick="syncToCloudNow()" class="tap-btn px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-xs font-semibold hover:bg-gray-50 cursor-pointer">立即双向同步</button>
               </div>
-              <button onclick="clearSupabaseConfig()" class="text-xs text-red-600 hover:underline">清除配置</button>
+              <button type="button" onclick="clearSupabaseConfig()" class="text-xs text-red-600 hover:underline cursor-pointer">清除配置</button>
             </div>
           </div>
         </div>
@@ -667,9 +705,6 @@
 
     const FREE_SHELF_LIMIT = 5;
 
-    // ==========================================
-    // 深度结构化精读库（每本书均包含 5 大深度模块）
-    // ==========================================
     const DEFAULT_BOOKS = [
       {
         id: "naval",
@@ -681,30 +716,12 @@
         quote: "“财富不是你拥有的金钱，而是你在睡觉时仍能为你赚钱的资产。”",
         background: "本书汇集了知名天使投资人纳瓦尔·拉维坎特（Naval Ravikant）过去十年在推特、播客与长文访谈中关于“财富创造”与“幸福哲学”的底层思考。全书摒弃了传统的鸡汤式致富经，直接从第一性原理出发，剖析信息时代个体如何借助零边际成本杠杆实现财富自由，同时保持内心的澄明与平静。",
         pillars: [
-          {
-            title: "第一重逻辑：追求财富，而不是金钱或地位",
-            detail: "金钱只是转移财富与时间的工具，地位则是零和博弈的社会排名游戏（你赢我输）；而真正的财富是你在睡觉时依然能持续产生现金流的资产（股权、代码、版权、自动化系统）。"
-          },
-          {
-            title: "第二重逻辑：靠判断力赚钱，而非单纯出卖时间",
-            detail: "出租时间永远无法致富，因为时间存在天然的物理上限且不可复制。你必须通过建立极高声誉与深度认知，让社会为你的“关键决策判断力”支付非对称溢价。"
-          },
-          {
-            title: "第三重逻辑：打造“专长（Specific Knowledge）”",
-            detail: "专长是无法通过标准学校课程培训出来的知识，它往往藏在你的好奇心与天赋的交汇处——对你而言像玩耍，对别人而言却像苦差事。当你能把专长与真实兴趣结合，任何人都无法与你竞争。"
-          },
-          {
-            title: "第四重逻辑：驾驭“无需许可的杠杆”",
-            detail: "历史上有三种杠杆：劳动力（需要管理别人）、资本（需要别人批准给你钱），以及新时代最强大的“无需许可的杠杆”——代码与媒体。写一段软件、录一段视频或写一篇深度长文，复制边际成本几乎为零。"
-          },
-          {
-            title: "第五重逻辑：以个人名义承担责任（Accountability）",
-            detail: "在互联网与 AI 时代，敢于用真名或个人品牌公开承担商业风险的人，将获得巨大的信任红利。即使失败，你积累的公开信誉与复盘经验也会成为下一轮跃迁的跳板。"
-          },
-          {
-            title: "第六重逻辑：幸福是一种可习得的减法技能",
-            detail: "欲望是你与自己签订的一份契约——在得到想要的东西之前，你自愿保持不快乐。幸福不是来自外部环境的无限满足，而是通过减少执念、活在当下、训练平静的思维习惯。"
-          }
+          { title: "第一重逻辑：追求财富，而不是金钱或地位", detail: "金钱只是转移财富与时间的工具，地位则是零和博弈的社会排名游戏（你赢我输）；而真正的财富是你在睡觉时依然能持续产生现金流的资产（股权、代码、版权、自动化系统）。" },
+          { title: "第二重逻辑：靠判断力赚钱，而非单纯出卖时间", detail: "出租时间永远无法致富，因为时间存在天然的物理上限且不可复制。你必须通过建立极高声誉与深度认知，让社会为你的“关键决策判断力”支付非对称溢价。" },
+          { title: "第三重逻辑：打造“专长（Specific Knowledge）”", detail: "专长是无法通过标准学校课程培训出来的知识，它往往藏在你的好奇心与天赋的交汇处——对你而言像玩耍，对别人而言却像苦差事。当你能把专长与真实兴趣结合，任何人都无法与你竞争。" },
+          { title: "第四重逻辑：驾驭“无需许可的杠杆”", detail: "历史上有三种杠杆：劳动力（需要管理别人）、资本（需要别人批准给你钱），以及新时代最强大的“无需许可的杠杆”——代码与媒体。写一段软件、录一段视频或写一篇深度长文，复制边际成本几乎为零。" },
+          { title: "第五重逻辑：以个人名义承担责任（Accountability）", detail: "在互联网与 AI 时代，敢于用真名或个人品牌公开承担商业风险的人，将获得巨大的信任红利。即使失败，你积累的公开信誉与复盘经验也会成为下一轮跃迁的跳板。" },
+          { title: "第六重逻辑：幸福是一种可习得的减法技能", detail: "欲望是你与自己签订的一份契约——在得到想要的东西之前，你自愿保持不快乐。幸福不是来自外部环境的无限满足，而是通过减少执念、活在当下、训练平静的思维习惯。" }
         ],
         models: [
           { name: "零边际成本杠杆模型", desc: "产出规模与投入工时彻底脱钩，依靠代码、内容、自动化流程实现 1 份投入 10,000 次复用。" },
@@ -731,30 +748,12 @@
         quote: "“风会熄灭蜡烛，却能使火越烧越旺。”",
         background: "在充满黑天鹅事件的复杂金融与商业世界里，大多数人追求的是“稳定”与“预测未来”，但塔勒布指出：试图消除波动反而会让系统变得极其脆弱。本书构建了一套从不确定性、混乱和随机波动中直接获益的工程学与决策哲学。",
         pillars: [
-          {
-            title: "第一重逻辑：脆弱、强韧与反脆弱的三元分类",
-            detail: "脆弱的事物讨厌波动（如玻璃杯，一摔就碎）；强韧的事物抵抗波动（如石头，冲击后保持原样）；而反脆弱的事物热爱波动（如人体免疫系统与肌肉，适度压力刺激反而让它更强壮）。"
-          },
-          {
-            title: "第二重逻辑：警惕“火鸡幻觉”与过度干预",
-            detail: "火鸡每天被主人喂食，统计数据让它越来越确信人类是它的好朋友，直到感恩节前一天认知彻底崩塌。在金融与商业中，用过去风平浪静的数据外推未来，往往会忽略隐藏的尾部风险。"
-          },
-          {
-            title: "第三重逻辑：杠铃策略（Barbell Strategy）",
-            detail: "彻底抛弃平庸的“中等风险”路线。将 85%~90% 的核心资源配置在极度安全、流动性极强的防御端，确保任何极端风暴下都不会出局；同时将 10%~15% 配置在损失有限、但潜在赔率极高的非对称机会上。"
-          },
-          {
-            title: "第四重逻辑：可选择权（Optionality）优于精准预测",
-            detail: "你不需要成为预测大师，只需要拥有大量“不对称选择权”——当判断错误时损失锁定在极小范围内，当判断正确时收益没有上限。试错成本越低、频率越高，反脆弱性越强。"
-          },
-          {
-            title: "第五重逻辑：否定法（Via Negativa）的减法智慧",
-            detail: "人们总是倾向于通过“增加复杂规则、增加指标、增加杠杆”来解决问题，但真正的系统升级往往来自做减法——剔除脆弱的债务、剔除冗余依赖、远离不可控的尾部风险。"
-          },
-          {
-            title: "第六重逻辑：切身利益共担（Skin in the Game）",
-            detail: "永远不要听信那些不用为自己建议承担后果的评论家。只有当决策者必须用自己的真金白银与声誉承担下行风险时，系统才具备自我纠错的反脆弱基因。"
-          }
+          { title: "第一重逻辑：脆弱、强韧与反脆弱的三元分类", detail: "脆弱的事物讨厌波动（如玻璃杯，一摔就碎）；强韧的事物抵抗波动（如石头，冲击后保持原样）；而反脆弱的事物热爱波动（如人体免疫系统与肌肉，适度压力刺激反而让它更强壮）。" },
+          { title: "第二重逻辑：警惕“火鸡幻觉”与过度干预", detail: "火鸡每天被主人喂食，统计数据让它越来越确信人类是它的好朋友，直到感恩节前一天认知彻底崩塌。在金融与商业中，用过去风平浪静的数据外推未来，往往会忽略隐藏的尾部风险。" },
+          { title: "第三重逻辑：杠铃策略（Barbell Strategy）", detail: "彻底抛弃平庸的“中等风险”路线。将 85%~90% 的核心资源配置在极度安全、流动性极强的防御端，确保任何极端风暴下都不会出局；同时将 10%~15% 配置在损失有限、但潜在赔率极高的非对称机会上。" },
+          { title: "第四重逻辑：可选择权（Optionality）优于精准预测", detail: "你不需要成为预测大师，只需要拥有大量“不对称选择权”——当判断错误时损失锁定在极小范围内，当判断正确时收益没有上限。试错成本越低、频率越高，反脆弱性越强。" },
+          { title: "第五重逻辑：否定法（Via Negativa）的减法智慧", detail: "人们总是倾向于通过“增加复杂规则、增加指标、增加杠杆”来解决问题，但真正的系统升级往往来自做减法——剔除脆弱的债务、剔除冗余依赖、远离不可控的尾部风险。" },
+          { title: "第六重逻辑：切身利益共担（Skin in the Game）", detail: "永远不要听信那些不用为自己建议承担后果的评论家。只有当决策者必须用自己的真金白银与声誉承担下行风险时，系统才具备自我纠错的反脆弱基因。" }
         ],
         models: [
           { name: "凸性效应（Convexity）模型", desc: "当收益曲线呈向上弯曲的凸性时，波动率越大，你的期望收益反而越高。" },
@@ -781,30 +780,12 @@
         quote: "“痛苦 + 反思 = 进步。”",
         background: "瑞·达利欧在创立全球最大对冲基金桥水（Bridgewater）的四十余年间，将生活与投资中的所有经验教训提炼为可算法化执行的系统原则，帮助个人与组织突破情绪盲区，实现持续进化。",
         pillars: [
-          {
-            title: "第一重逻辑：拥抱现实，做极度务实的理想主义者",
-            detail: "宇宙按因果律运转，梦想加上现实再加决心，就能带来成功的生活。面对挫折时，不要抱怨现实不公，而要像工程师一样冷静观察机器运转的底层逻辑。"
-          },
-          {
-            title: "第二重逻辑：实现人生愿望的“五步流程”",
-            detail: "① 设定清晰目标 → ② 发现并绝不容忍阻碍目标的问题 → ③ 冷静诊断问题直到找出根源 → ④ 设计能消除根源的方案 → ⑤ 坚定执行到底。这五步必须分开进行，切忌在诊断时急于找借口。"
-          },
-          {
-            title: "第三重逻辑：做到头脑极度开放",
-            detail: "人类最大的障碍是“自我意识（Ego）”与“思维盲点”。真正的高手在面对不同意见时，不会急于证明自己是对的，而是好奇地问：‘为什么聪明人会和我看法不同？我错过了什么？’"
-          },
-          {
-            title: "第四重逻辑：可信度加权（Believability Weighting）",
-            detail: "并非所有人的观点都具有同等价值。在决策时，应当给那些在相关领域有过多次成功实战记录、且能清晰解释因果逻辑的人赋予更高的投票权重。"
-          },
-          {
-            title: "第五重逻辑：像设计机器一样设计你的系统",
-            detail: "把自己既当成机器的设计者，又当成机器里的操作员。一旦发现某个错误反复出现，不要只靠意志力硬扛，而要修改流程规则与检查清单。"
-          },
-          {
-            title: "第六重逻辑：将原则转化为可复用的算法",
-            detail: "每次遇到困难并痛苦反思后，把得出的规律写下来。久而久之，你就拥有了一套属于自己的“决策操作系统”，在高压环境下依然能保持极高胜率。"
-          }
+          { title: "第一重逻辑：拥抱现实，做极度务实的理想主义者", detail: "宇宙按因果律运转，梦想加上现实再加决心，就能带来成功的生活。面对挫折时，不要抱怨现实不公，而要像工程师一样冷静观察机器运转的底层逻辑。" },
+          { title: "第二重逻辑：实现人生愿望的“五步流程”", detail: "① 设定清晰目标 → ② 发现并绝不容忍阻碍目标的问题 → ③ 冷静诊断问题直到找出根源 → ④ 设计能消除根源的方案 → ⑤ 坚定执行到底。这五步必须分开进行，切忌在诊断时急于找借口。" },
+          { title: "第三重逻辑：做到头脑极度开放", detail: "人类最大的障碍是“自我意识（Ego）”与“思维盲点”。真正的高手在面对不同意见时，不会急于证明自己是对的，而是好奇地问：‘为什么聪明人会和我看法不同？我错过了什么？’" },
+          { title: "第四重逻辑：可信度加权（Believability Weighting）", detail: "并非所有人的观点都具有同等价值。在决策时，应当给那些在相关领域有过多次成功实战记录、且能清晰解释因果逻辑的人赋予更高的投票权重。" },
+          { title: "第五重逻辑：像设计机器一样设计你的系统", detail: "把自己既当成机器的设计者，又当成机器里的操作员。一旦发现某个错误反复出现，不要只靠意志力硬扛，而要修改流程规则与检查清单。" },
+          { title: "第六重逻辑：将原则转化为可复用的算法", detail: "每次遇到困难并痛苦反思后，把得出的规律写下来。久而久之，你就拥有了一套属于自己的“决策操作系统”，在高压环境下依然能保持极高胜率。" }
         ],
         models: [
           { name: "五步进化闭环模型", desc: "目标—问题—诊断—方案—执行，层层递进，缺一不可。" },
@@ -831,30 +812,12 @@
         quote: "“人类大脑最显著的特征就是‘懒惰’与‘系统的偏见’。”",
         background: "心理学家丹尼尔·卡尼曼凭借对人类非理性决策机制的研究斩获诺贝尔经济学奖。本书系统揭示了人类大脑两套思考系统的博弈，以及数十种让我们在投资、商业与日常生活中频频踩坑的认知偏见。",
         pillars: [
-          {
-            title: "第一重逻辑：系统 1 与系统 2 的大脑双轨制",
-            detail: "系统 1 运行在无意识且快速的状态，不费吹灰之力（如识别情绪、避开障碍）；系统 2 负责需要专注的复杂计算与逻辑推理，但它极其懒惰，能不启动就尽量偷懒。"
-          },
-          {
-            title: "第二重逻辑：眼见即为事实（WYSIATI）的认知错觉",
-            detail: "系统 1 擅长根据手头仅有的碎片信息迅速编造一个自圆其说的故事，而完全忽略那些“尚未看到的关键变量”，导致我们常常盲目自信。"
-          },
-          {
-            title: "第三重逻辑：锚定效应与可得性偏见",
-            detail: "大脑在估算未知数值时，极易被先入为主的参照数字“锚定”；同时，近期发生或画面感极强的新闻事件会被大脑高估概率，扭曲真实的风险判断。"
-          },
-          {
-            title: "第四重逻辑：损失厌恶（Loss Aversion）",
-            detail: "前景理论的核心发现：亏损 100 元带来的心理痛苦，大约需要赚取 200~250 元的快乐才能抵消。这解释了为什么投资者常常“拿不住盈利单，却死扛亏损单”。"
-          },
-          {
-            title: "第五重逻辑：均值回归与对随机性的误读",
-            detail: "极端优异或极端糟糕的表现之后，下一次往往会向平均水平靠拢。人们却习惯把纯粹的统计均值回归归功于表扬或惩罚。"
-          },
-          {
-            title: "第六重逻辑：事前验尸法（Premortem）",
-            detail: "在正式执行重大计划前，召集团队假设“一年后这个项目彻底失败了”，请大家逆向写出导致失败的所有原因，从而提前激活系统 2 堵住漏洞。"
-          }
+          { title: "第一重逻辑：系统 1 与系统 2 的大脑双轨制", detail: "系统 1 运行在无意识且快速的状态，不费吹灰之力（如识别情绪、避开障碍）；系统 2 负责需要专注的复杂计算与逻辑推理，但它极其懒惰，能不启动就尽量偷懒。" },
+          { title: "第二重逻辑：眼见即为事实（WYSIATI）的认知错觉", detail: "系统 1 擅长根据手头仅有的碎片信息迅速编造一个自圆其说的故事，而完全忽略那些“尚未看到的关键变量”，导致我们常常盲目自信。" },
+          { title: "第三重逻辑：锚定效应与可得性偏见", detail: "大脑在估算未知数值时，极易被先入为主的参照数字“锚定”；同时，近期发生或画面感极强的新闻事件会被大脑高估概率，扭曲真实的风险判断。" },
+          { title: "第四重逻辑：损失厌恶（Loss Aversion）", detail: "前景理论的核心发现：亏损 100 元带来的心理痛苦，大约需要赚取 200~250 元的快乐才能抵消。这解释了为什么投资者常常“拿不住盈利单，却死扛亏损单”。" },
+          { title: "第五重逻辑：均值回归与对随机性的误读", detail: "极端优异或极端糟糕的表现之后，下一次往往会向平均水平靠拢。人们却习惯把纯粹的统计均值回归归功于表扬或惩罚。" },
+          { title: "第六重逻辑：事前验尸法（Premortem）", detail: "在正式执行重大计划前，召集团队假设“一年后这个项目彻底失败了”，请大家逆向写出导致失败的所有原因，从而提前激活系统 2 堵住漏洞。" }
         ],
         models: [
           { name: "前景理论（Prospect Theory）", desc: "人们在面对收益时倾向风险规避，在面对亏损时却倾向冒险赌博。" },
@@ -881,30 +844,12 @@
         quote: "“智人之所以能够征服世界，是因为我们是唯一能相信共同虚构故事的物种。”",
         background: "尤瓦尔·赫拉利以宏大的跨学科视角，串联起十万年来人类从非洲角落不起眼的猿类演变为地球主宰的历程，深刻剖析了货币、帝国、宗教与科学如何塑造现代文明。",
         pillars: [
-          {
-            title: "第一重逻辑：认知革命与“主体间现实”",
-            detail: "黑猩猩只能维持 50~150 只以内的小群体协作，而智人通过语言编织出“共同想象的现实”（如国家、公司、货币、法律），让素未谋面的百万人得以高效协同。"
-          },
-          {
-            title: "第二重逻辑：农业革命——史上最大的“甜蜜陷阱”",
-            detail: "表面上是人类驯化了小麦，实际上是小麦驯化了智人。定居农耕虽然养活了庞大人口，却让个体劳作时间大幅延长、饮食单一，开启了私有财产与阶级分化。"
-          },
-          {
-            title: "第三重逻辑：货币与帝国的统一力量",
-            detail: "货币是人类历史上最成功的互信系统——即使是彼此敌视的陌生人，也愿意共同相信同一张纸币或数字账本的价值。"
-          },
-          {
-            title: "第四重逻辑：科学革命的起点是“承认无知”",
-            detail: "前现代传统认为所有重要知识早已写在经典里；现代科学则勇敢承认“我们并不知道一切”，并通过观察与数学工具不断拓展能力边界。"
-          },
-          {
-            title: "第五重逻辑：科学与资本的正反馈飞轮",
-            detail: "现代经济增长建立在“信用（Credit）”之上——人类开始相信未来的蛋糕会比今天更大，于是愿意把今天的资源借贷给科学研究与技术创新。"
-          },
-          {
-            title: "第六重逻辑：能力跃迁与幸福感的背离",
-            detail: "人类掌握了核能、基因编辑与人工智能，但个体的主观幸福感主要由生化机制与预期落差决定，追问“我们到底想要什么”比单纯追求算力更重要。"
-          }
+          { title: "第一重逻辑：认知革命与“主体间现实”", detail: "黑猩猩只能维持 50~150 只以内的小群体协作，而智人通过语言编织出“共同想象的现实”（如国家、公司、货币、法律），让素未谋面的百万人得以高效协同。" },
+          { title: "第二重逻辑：农业革命——史上最大的“甜蜜陷阱”", detail: "表面上是人类驯化了小麦，实际上是小麦驯化了智人。定居农耕虽然养活了庞大人口，却让个体劳作时间大幅延长、饮食单一，开启了私有财产与阶级分化。" },
+          { title: "第三重逻辑：货币与帝国的统一力量", detail: "货币是人类历史上最成功的互信系统——即使是彼此敌视的陌生人，也愿意共同相信同一张纸币或数字账本的价值。" },
+          { title: "第四重逻辑：科学革命的起点是“承认无知”", detail: "前现代传统认为所有重要知识早已写在经典里；现代科学则勇敢承认“我们并不知道一切”，并通过观察与数学工具不断拓展能力边界。" },
+          { title: "第五重逻辑：科学与资本的正反馈飞轮", detail: "现代经济增长建立在“信用（Credit）”之上——人类开始相信未来的蛋糕会比今天更大，于是愿意把今天的资源借贷给科学研究与技术创新。" },
+          { title: "第六重逻辑：能力跃迁与幸福感的背离", detail: "人类掌握了核能、基因编辑与人工智能，但个体的主观幸福感主要由生化机制与预期落差决定，追问“我们到底想要什么”比单纯追求算力更重要。" }
         ],
         models: [
           { name: "主体间现实（Intersubjective Reality）", desc: "存在于无数人共同信念网络中的规则与价值共识。" },
@@ -931,30 +876,12 @@
         quote: "“信息技术的指数级增长正在让人工智能与人类生物智能融为一体。”",
         background: "继《奇点临近》二十年后，著名未来学家雷·库兹韦尔结合大语言模型、基因编辑与纳米技术的最新突破，再次系统论证人类正站在通用人工智能（AGI）与指数级丰饶时代的临界点上。",
         pillars: [
-          {
-            title: "第一重逻辑：加速回报定律（Law of Accelerating Returns）",
-            detail: "人类大脑习惯用线性直觉预测未来，但信息技术的发展遵循双指数规律——每一代更强的工具都会被用来设计下一代工具，进化速度不断加快。"
-          },
-          {
-            title: "第二重逻辑：大模型与推理能力的涌现",
-            detail: "当计算规模与训练数据跨过特定阈值，AI 不再只是简单的模式匹配，而是展现出跨领域推理、代码生成与多模态创造力。"
-          },
-          {
-            title: "第三重逻辑：脑机接口与人类认知扩展",
-            detail: "人类大脑新皮质受限于颅骨体积，而通过非侵入式或微创脑机接口直接连接云端算力，人类将获得百万倍的记忆与推演扩展。"
-          },
-          {
-            title: "第四重逻辑：生物科技与长寿逃逸速度",
-            detail: "AI 正在把新药研发与蛋白质折叠从数年缩短至数天，医学将从被动治疗转向精准基因修复与细胞抗衰老。"
-          },
-          {
-            title: "第五重逻辑：原子级制造与边际成本趋零",
-            detail: "清洁能源（太阳能+储能）与机器人自动化的结合，将使能源、算力与基础物质生产的边际成本大幅下降。"
-          },
-          {
-            title: "第六重逻辑：人机协同时代的个体定位",
-            detail: "未来最具竞争力的不是单纯会背诵知识的人，而是最擅长提出好问题、定义目标并驾驭 AI 智能体协同工作的人。"
-          }
+          { title: "第一重逻辑：加速回报定律（Law of Accelerating Returns）", detail: "人类大脑习惯用线性直觉预测未来，但信息技术的发展遵循双指数规律——每一代更强的工具都会被用来设计下一代工具，进化速度不断加快。" },
+          { title: "第二重逻辑：大模型与推理能力的涌现", detail: "当计算规模与训练数据跨过特定阈值，AI 不再只是简单的模式匹配，而是展现出跨领域推理、代码生成与多模态创造力。" },
+          { title: "第三重逻辑：脑机接口与人类认知扩展", detail: "人类大脑新皮质受限于颅骨体积，而通过非侵入式或微创脑机接口直接连接云端算力，人类将获得百万倍的记忆与推演扩展。" },
+          { title: "第四重逻辑：生物科技与长寿逃逸速度", detail: "AI 正在把新药研发与蛋白质折叠从数年缩短至数天，医学将从被动治疗转向精准基因修复与细胞抗衰老。" },
+          { title: "第五重逻辑：原子级制造与边际成本趋零", detail: "清洁能源（太阳能+储能）与机器人自动化的结合，将使能源、算力与基础物质生产的边际成本大幅下降。" },
+          { title: "第六重逻辑：人机协同时代的个体定位", detail: "未来最具竞争力的不是单纯会背诵知识的人，而是最擅长提出好问题、定义目标并驾驭 AI 智能体协同工作的人。" }
         ],
         models: [
           { name: "指数曲线拐点模型", desc: "前期看似缓慢爬坡，一旦越过膝盖拐点便会呈现垂直爆发。" },
@@ -973,7 +900,6 @@
       }
     ];
 
-    // 无限轮换经典书目扩充池（每本同样自动生成完整的 5 大深度精读模块）
     const INFINITE_CLASSIC_CATALOG = [
       { title: "从0到1", author: "彼得·蒂尔", category: "商业与战略", isPro: false, quote: "“竞争是失败者的游戏，真正的商业成功源于建立独一无二的垄断优势。”" },
       { title: "穷查理宝典", author: "查理·芒格", category: "商业与战略", isPro: true, quote: "“反过来想，总是反过来想。掌握跨学科的100个多元思维模型。”" },
@@ -989,35 +915,16 @@
       { title: "沉思录", author: "马可·奥勒留", category: "哲学与历史", isPro: false, quote: "“你拥有掌控自己内心的力量，而不是外部事件；意识到这一点，你就找到了力量。”" }
     ];
 
-    // 自动为轮换书籍或用户自定义输入的书名生成完整的 5 大深度精读模块
     function buildDeepReadingPayload(title, author, category, quote) {
       return {
         background: `《${title}》（${author}）是${category}领域极具代表性的经典著作。全书围绕核心命题 ${quote} 展开，系统剖析了表象背后的结构性规律，帮助读者在复杂多变的现实环境中建立清晰、可迁移的底层判断框架。`,
         pillars: [
-          {
-            title: `第一重逻辑：穿透表象，直击《${title}》的第一性原理`,
-            detail: `绝大多数人习惯用零散经验应付问题，而《${title}》要求我们回到事物的最基本假设出发，剥离短期噪音与情绪干扰，看清真正驱动结果的核心变量。`
-          },
-          {
-            title: "第二重逻辑：识别系统中的正反馈飞轮与瓶颈",
-            detail: "任何长期可持续的优势都源于正反馈循环。书中深入拆解了如何找到关键杠杆点，用最小的初始推力撬动指数级的长期复利积累。"
-          },
-          {
-            title: "第三重逻辑：规避常见认知盲区与结构性陷阱",
-            detail: "高胜率不仅来自做对多少次，更来自避开致命失误。作者通过大量经典案例揭示了人们在高压与信息不对称下最容易犯的系统性偏差。"
-          },
-          {
-            title: "第四重逻辑：构建可复制、可检验的决策清单",
-            detail: "将抽象理论转化为具体的操作标准：在每次行动前明确前提条件、风险边界与退出机制，让理性流程取代临时拍脑袋。"
-          },
-          {
-            title: "第五重逻辑：在动态变化中保持反脆弱与迭代力",
-            detail: "环境永远在演化，再完美的静态计划也会过时。唯有建立高频反馈与快速复盘闭环，才能让每一次波动都转化为升级认知的养料。"
-          },
-          {
-            title: "第六重逻辑：跨学科迁移与长期主义复利",
-            detail: `把《${title}》中的核心模型与商业战略、心理学及个人成长打通，在 3~5 年的时间维度上持续践行，形成他人难以复制的护城河。`
-          }
+          { title: `第一重逻辑：穿透表象，直击《${title}》的第一性原理`, detail: `绝大多数人习惯用零散经验应付问题，而《${title}》要求我们回到事物的最基本假设出发，剥离短期噪音与情绪干扰，看清真正驱动结果的核心变量。` },
+          { title: "第二重逻辑：识别系统中的正反馈飞轮与瓶颈", detail: "任何长期可持续的优势都源于正反馈循环。书中深入拆解了如何找到关键杠杆点，用最小的初始推力撬动指数级的长期复利积累。" },
+          { title: "第三重逻辑：规避常见认知盲区与结构性陷阱", detail: "高胜率不仅来自做对多少次，更来自避开致命失误。作者通过大量经典案例揭示了人们在高压与信息不对称下最容易犯的系统性偏差。" },
+          { title: "第四重逻辑：构建可复制、可检验的决策清单", detail: "将抽象理论转化为具体的操作标准：在每次行动前明确前提条件、风险边界与退出机制，让理性流程取代临时拍脑袋。" },
+          { title: "第五重逻辑：在动态变化中保持反脆弱与迭代力", detail: "环境永远在演化，再完美的静态计划也会过时。唯有建立高频反馈与快速复盘闭环，才能让每一次波动都转化为升级认知的养料。" },
+          { title: "第六重逻辑：跨学科迁移与长期主义复利", detail: `把《${title}》中的核心模型与商业战略、心理学及个人成长打通，在 3~5 年的时间维度上持续践行，形成他人难以复制的护城河。` }
         ],
         models: [
           { name: "第一性原理拆解模型", desc: "剥离惯性思维，从最底层的物理/经济事实重新推导最优解。" },
@@ -1107,12 +1014,14 @@
       activeBatchBooks: [],
       batchRound: 1,
       clubPosts: [],
+      likedPostIds: [],
       clubPageOffset: 0,
       orders: [],
       currentCategory: "全部精选",
       clubFilter: "all",
       shelfFilter: "all",
       activeBookId: null,
+      largeFont: false,
       user: null,
       selectedPlan: "yearly",
       payMethod: "wechat",
@@ -1122,9 +1031,23 @@
     let supabaseClient = null;
     let composerImageData = "";
     let rotateCursor = 0;
+    let toastTimer = null;
+
+    function showToast(text, icon = "✓") {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastText").textContent = text;
+      document.getElementById("toastIcon").textContent = icon;
+      banner.classList.remove("opacity-0", "translate-y-2");
+      banner.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove("opacity-100", "translate-y-0");
+        banner.classList.add("opacity-0", "translate-y-2");
+      }, 2200);
+    }
 
     function initApp() {
-      const saved = localStorage.getItem("mindbrief_state_v9");
+      const saved = localStorage.getItem("mindbrief_state_v10");
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -1150,6 +1073,17 @@
       document.getElementById("wechatQrInput").value = savedWechat;
       document.getElementById("alipayQrInput").value = savedAlipay;
 
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeReaderModal();
+          closeComposerModal();
+          closePostDetailModal();
+          closeShelfDrawer();
+          closeProModal();
+          closeProfileModal();
+        }
+      });
+
       if (sbUrl && sbKey) {
         initSupabase(sbUrl, sbKey);
       }
@@ -1158,7 +1092,7 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem("mindbrief_state_v9", JSON.stringify({
+      localStorage.setItem("mindbrief_state_v10", JSON.stringify({
         nickname: appState.nickname,
         focus: appState.focus,
         isPro: appState.isPro,
@@ -1170,13 +1104,19 @@
         activeBatchBooks: appState.activeBatchBooks.slice(0, 6),
         batchRound: appState.batchRound,
         clubPosts: appState.clubPosts.slice(0, 30),
+        likedPostIds: appState.likedPostIds,
+        largeFont: appState.largeFont,
         orders: appState.orders
       }));
     }
 
-    // ==========================================
-    // 紧凑无限轮换书单（常驻 6 本，每本含完整深度精读数据）
-    // ==========================================
+    function clearSearchInput() {
+      const input = document.getElementById("topSearchInput");
+      if (input) input.value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      filterBooks();
+    }
+
     function refreshNewBatchBooks() {
       appState.batchRound = (appState.batchRound || 1) + 1;
       const nextSix = [];
@@ -1201,11 +1141,9 @@
       appState.activeBatchBooks = nextSix;
       saveLocalState();
       renderBooksGrid();
+      showToast(`已换至第 ${appState.batchRound} 轮经典书单`, "🔄");
     }
 
-    // ==========================================
-    // 书社短文/长文：发布 + 点赞 + 评论 + 转发
-    // ==========================================
     function openComposerModal() {
       composerImageData = "";
       document.getElementById("postTitleInput").value = "";
@@ -1239,7 +1177,7 @@
       const file = event.target.files?.[0];
       if (!file) return;
       if (file.size > 2.5 * 1024 * 1024) {
-        alert("图片建议控制在 2.5MB 以内。");
+        showToast("图片建议控制在 2.5MB 以内", "⚠️");
         return;
       }
       const reader = new FileReader();
@@ -1266,7 +1204,7 @@
       const content = document.getElementById("postContentInput").value.trim();
 
       if (!title || !content) {
-        alert("请填写文章标题与正文内容");
+        showToast("请先填写文章标题与正文内容", "⚠️");
         return;
       }
 
@@ -1285,10 +1223,12 @@
       };
 
       appState.clubPosts.unshift(newPost);
+      appState.likedPostIds.push(newPost.id);
       appState.clubPageOffset = 0;
       saveLocalState();
       renderClubPosts();
       closeComposerModal();
+      showToast("已发布到智读社书友广场", "✍️");
     }
 
     function setClubFilter(filter) {
@@ -1298,8 +1238,8 @@
       Object.entries(tabs).forEach(([key, id]) => {
         const el = document.getElementById(id);
         el.className = key === filter
-          ? "px-3 py-1 rounded-full text-xs font-semibold bg-[#14533C] text-white"
-          : "px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700";
+          ? "tap-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#14533C] text-white cursor-pointer"
+          : "tap-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C] cursor-pointer";
       });
       renderClubPosts();
     }
@@ -1310,6 +1250,7 @@
         appState.clubPageOffset = (appState.clubPageOffset + 4) % filteredCount;
       }
       renderClubPosts();
+      showToast("已切换书社动态", "🔄");
     }
 
     function getFilteredClubPosts() {
@@ -1332,7 +1273,7 @@
         container.innerHTML = `
           <div class="col-span-full text-center py-8 bg-white rounded-2xl border border-dashed border-[#D6D0C4]">
             <p class="text-xs text-gray-500 mb-2">暂无书社动态</p>
-            <button onclick="openComposerModal()" class="emerald-btn text-white px-4 py-1.5 rounded-xl text-xs font-semibold">发布第一篇</button>
+            <button type="button" onclick="openComposerModal()" class="tap-btn emerald-btn text-white px-4 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">发布第一篇</button>
           </div>
         `;
         return;
@@ -1346,6 +1287,7 @@
 
       container.innerHTML = list.map(post => {
         const isLong = post.type === "long";
+        const isLiked = (appState.likedPostIds || []).includes(post.id);
         const previewText = post.content.length > 105 ? post.content.slice(0, 105) + "..." : post.content;
         const commentCount = (post.comments || []).length;
 
@@ -1380,22 +1322,24 @@
             </div>
 
             <div class="pt-2.5 border-t border-[#F2EFE9] flex items-center justify-between text-xs">
-              <div class="flex items-center gap-4">
-                <button onclick="likePost('${post.id}')" class="flex items-center gap-1 text-gray-600 hover:text-[#14533C] font-semibold">
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="likePost('${post.id}')" class="tap-btn px-2.5 py-1 rounded-full flex items-center gap-1 font-semibold cursor-pointer ${
+                  isLiked ? 'bg-emerald-50 text-[#14533C] border border-emerald-200' : 'text-gray-600 hover:bg-[#F7F4EE]'
+                }">
                   <span>👍</span>
                   <span>${post.likes || 0}</span>
                 </button>
-                <button onclick="openPostDetail('${post.id}')" class="flex items-center gap-1 text-gray-600 hover:text-[#14533C] font-semibold">
+                <button type="button" onclick="openPostDetail('${post.id}')" class="tap-btn px-2.5 py-1 rounded-full flex items-center gap-1 text-gray-600 hover:bg-[#F7F4EE] hover:text-[#14533C] font-semibold cursor-pointer">
                   <span>💬</span>
                   <span>${commentCount}</span>
                 </button>
-                <button onclick="sharePost('${post.id}')" class="flex items-center gap-1 text-gray-600 hover:text-[#9A7B2C] font-semibold">
+                <button type="button" onclick="sharePost('${post.id}')" class="tap-btn px-2.5 py-1 rounded-full flex items-center gap-1 text-gray-600 hover:bg-[#F7F4EE] hover:text-[#9A7B2C] font-semibold cursor-pointer">
                   <span>🔁</span>
                   <span>${post.shares || 0}</span>
                 </button>
               </div>
 
-              <button onclick="openPostDetail('${post.id}')" class="text-[#14533C] font-bold hover:underline">
+              <button type="button" onclick="openPostDetail('${post.id}')" class="tap-btn text-[#14533C] font-bold hover:underline cursor-pointer">
                 ${isLong ? '阅读与评论 →' : '查看与评论 →'}
               </button>
             </div>
@@ -1406,11 +1350,20 @@
 
     function likePost(postId) {
       const target = appState.clubPosts.find(p => p.id === postId);
-      if (target) {
+      if (!target) return;
+      if (!Array.isArray(appState.likedPostIds)) appState.likedPostIds = [];
+      const idx = appState.likedPostIds.indexOf(postId);
+      if (idx > -1) {
+        appState.likedPostIds.splice(idx, 1);
+        target.likes = Math.max(0, (target.likes || 0) - 1);
+        showToast("已取消点赞", "👍");
+      } else {
+        appState.likedPostIds.push(postId);
         target.likes = (target.likes || 0) + 1;
-        saveLocalState();
-        renderClubPosts();
+        showToast("已点赞", "👍");
       }
+      saveLocalState();
+      renderClubPosts();
     }
 
     function sharePost(postId) {
@@ -1424,13 +1377,14 @@
       if (navigator.clipboard) {
         navigator.clipboard.writeText(shareSummary).catch(() => {});
       }
-      alert(`已转发（累计 ${target.shares} 次）并复制内容摘要到剪贴板！`);
+      showToast(`已转发（${target.shares}次）并复制摘要`, "🔁");
     }
 
     function openPostDetail(postId) {
       const post = appState.clubPosts.find(p => p.id === postId);
       if (!post) return;
       if (!Array.isArray(post.comments)) post.comments = [];
+      const isLiked = (appState.likedPostIds || []).includes(post.id);
 
       document.getElementById("detailMetaBadge").textContent =
         `${post.type === "long" ? "📜 深度长文" : "💬 短文随笔"} · ${post.author} · ${post.bookTitle || "书社分享"}`;
@@ -1452,11 +1406,13 @@
         ${post.image ? `<img src="${post.image}" alt="${post.title}" class="w-full max-h-80 object-contain rounded-xl border border-[#EAE5DC] bg-[#FBF9F5]" />` : ''}
         <div class="text-sm text-gray-800 leading-7 whitespace-pre-line">${post.content}</div>
 
-        <div class="pt-3 border-t border-[#EAE5DC] flex items-center gap-4 text-xs">
-          <button onclick="likePost('${post.id}'); openPostDetail('${post.id}');" class="px-3 py-1.5 rounded-lg bg-[#F3EFE6] font-semibold text-gray-800">
+        <div class="pt-3 border-t border-[#EAE5DC] flex items-center gap-3 text-xs">
+          <button type="button" onclick="likePost('${post.id}'); openPostDetail('${post.id}');" class="tap-btn px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${
+            isLiked ? 'bg-emerald-100 text-[#14533C]' : 'bg-[#F3EFE6] text-gray-800'
+          }">
             👍 点赞 (${post.likes || 0})
           </button>
-          <button onclick="sharePost('${post.id}'); openPostDetail('${post.id}');" class="px-3 py-1.5 rounded-lg bg-[#F3EFE6] font-semibold text-gray-800">
+          <button type="button" onclick="sharePost('${post.id}'); openPostDetail('${post.id}');" class="tap-btn px-3 py-1.5 rounded-lg bg-[#F3EFE6] font-semibold text-gray-800 cursor-pointer">
             🔁 转发 (${post.shares || 0})
           </button>
         </div>
@@ -1464,8 +1420,8 @@
         <div class="pt-4 border-t border-[#EAE5DC] space-y-3">
           <h4 class="text-xs font-bold text-gray-900">💬 书友评论 (${post.comments.length})</h4>
           <div class="flex gap-2">
-            <input id="detailCommentInput" type="text" placeholder="输入你的评论..." class="flex-1 px-3 py-2 text-xs border border-gray-300 rounded-xl" />
-            <button onclick="addCommentToPost('${post.id}')" class="emerald-btn text-white px-4 py-2 rounded-xl text-xs font-semibold">发表</button>
+            <input id="detailCommentInput" type="text" onkeydown="if(event.key==='Enter') addCommentToPost('${post.id}')" placeholder="输入你的评论（按 Enter 发送）..." class="flex-1 px-3 py-2 text-xs border border-gray-300 rounded-xl" />
+            <button type="button" onclick="addCommentToPost('${post.id}')" class="tap-btn emerald-btn text-white px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">发表</button>
           </div>
           <div class="space-y-2">${commentsHtml}</div>
         </div>
@@ -1489,6 +1445,7 @@
       saveLocalState();
       renderClubPosts();
       openPostDetail(postId);
+      showToast("评论已发表", "💬");
     }
 
     function closePostDetailModal() {
@@ -1546,14 +1503,14 @@
       const alipayUrl = localStorage.getItem("qr_alipay_v5") || PAYMENT_CONFIG.alipayQr;
 
       if (method === "wechat") {
-        wechatBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#07C160] text-white shadow-xs transition";
-        alipayBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 transition";
+        wechatBtn.className = "tap-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#07C160] text-white shadow-xs cursor-pointer";
+        alipayBtn.className = "tap-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 cursor-pointer";
         qrImg.src = wechatUrl;
         hint.textContent = "请使用微信扫一扫支付";
         hint.className = "text-[11px] font-semibold text-[#07C160] mt-2";
       } else {
-        alipayBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#1677FF] text-white shadow-xs transition";
-        wechatBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 transition";
+        alipayBtn.className = "tap-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#1677FF] text-white shadow-xs cursor-pointer";
+        wechatBtn.className = "tap-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 cursor-pointer";
         qrImg.src = alipayUrl;
         hint.textContent = "请使用支付宝扫一扫支付";
         hint.className = "text-[11px] font-semibold text-[#1677FF] mt-2";
@@ -1563,7 +1520,7 @@
     function copyOrderNo() {
       const no = appState.currentOrderNo;
       if (navigator.clipboard) navigator.clipboard.writeText(no);
-      alert(`已复制专属订单号：${no}`);
+      showToast(`已复制订单号：${no}`, "📋");
     }
 
     function toggleConfirmPayBtn() {
@@ -1571,11 +1528,11 @@
       const btn = document.getElementById("completePayBtn");
       if (checked) {
         btn.disabled = false;
-        btn.className = "w-full py-2.5 rounded-xl text-xs font-bold text-white gold-gradient shadow-md cursor-pointer transition";
+        btn.className = "tap-btn w-full py-2.5 rounded-xl text-xs font-bold text-white gold-gradient shadow-md cursor-pointer";
         btn.textContent = "✅ 确认已支付并立即解锁 Pro 会员权益";
       } else {
         btn.disabled = true;
-        btn.className = "w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gray-300 cursor-not-allowed transition";
+        btn.className = "tap-btn w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gray-300 cursor-not-allowed";
         btn.textContent = "请先勾选“已完成扫码付款”后激活会员";
       }
     }
@@ -1595,7 +1552,7 @@
       updateAllUI();
       closeProModal();
       if (appState.user && supabaseClient) await syncToCloudNow(true);
-      alert(`🎉 支付核销成功！您已开通【${plan.label}】。`);
+      showToast(`已激活【${plan.label}】`, "👑");
     }
 
     function saveQrConfig() {
@@ -1603,7 +1560,7 @@
       const a = document.getElementById("alipayQrInput").value.trim();
       if (w) localStorage.setItem("qr_wechat_v5", w);
       if (a) localStorage.setItem("qr_alipay_v5", a);
-      alert("收款码链接已更新！");
+      showToast("收款码链接已保存", "💰");
     }
 
     function initSupabase(url, key) {
@@ -1629,16 +1586,16 @@
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value.trim();
       if (!email || password.length < 6) {
-        alert("请输入有效邮箱，且密码不少于 6 位");
+        showToast("请输入有效邮箱，密码至少 6 位", "⚠️");
         return;
       }
       if (!supabaseClient) {
-        alert("请先填写并保存 Supabase Publishable Key");
+        showToast("请先填写并保存 Supabase Key", "⚠️");
         return;
       }
       const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) {
-        alert("注册失败：" + error.message);
+        showToast("注册失败：" + error.message, "⚠️");
       } else {
         appState.user = data.user;
         appState.nickname = email.split("@")[0];
@@ -1648,7 +1605,7 @@
         appState.notes = {};
         saveLocalState();
         updateAllUI();
-        alert("注册成功！");
+        showToast("注册成功，已创建独立档案", "🔐");
       }
     }
 
@@ -1656,22 +1613,22 @@
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value.trim();
       if (!email || !password) {
-        alert("请输入邮箱和密码");
+        showToast("请输入邮箱和密码", "⚠️");
         return;
       }
       if (!supabaseClient) {
-        alert("请先填写并保存 Supabase Publishable Key");
+        showToast("请先填写并保存 Supabase Key", "⚠️");
         return;
       }
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) {
-        alert("登录失败：" + error.message);
+        showToast("登录失败：" + error.message, "⚠️");
       } else {
         appState.user = data.user;
         appState.nickname = email.split("@")[0];
         updateAllUI();
         await pullFromCloud();
-        alert("登录成功！");
+        showToast("已登录云端账号", "☁️");
       }
     }
 
@@ -1685,18 +1642,18 @@
       appState.notes = {};
       saveLocalState();
       updateAllUI();
-      alert("已退出当前账号。");
+      showToast("已退出当前账号", "👋");
     }
 
     async function syncToCloudNow(silent = false) {
       if (!supabaseClient) {
         saveLocalState();
-        if (!silent) alert("已保存至本地浏览器。");
+        if (!silent) showToast("已保存至本地浏览器", "💾");
         return;
       }
       if (!appState.user) {
         saveLocalState();
-        if (!silent) alert("本地数据已保存！请先登录邮箱账号进行云端同步。");
+        if (!silent) showToast("本地已保存，登录后可云同步", "💾");
         return;
       }
       const payload = {
@@ -1711,7 +1668,7 @@
       };
       const { error } = await supabaseClient.from("mindbrief_profiles").upsert(payload);
       if (!silent) {
-        alert(error ? "云端同步提示：" + error.message : "✅ 已成功同步至云端！");
+        showToast(error ? "同步提示：" + error.message : "已同步至云端", error ? "⚠️" : "☁️");
       }
     }
 
@@ -1770,15 +1727,17 @@
 
             <div class="flex items-center gap-2">
               <button
+                type="button"
                 onclick="openReader('${book.id}')"
-                class="flex-1 ${locked ? 'gold-gradient' : 'emerald-btn'} text-white py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition"
+                class="tap-btn flex-1 ${locked ? 'gold-gradient' : 'emerald-btn'} text-white py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer"
               >
                 <span>${locked ? '👑 解锁深度精读' : '📖 15分钟深度精读'}</span>
                 <span>→</span>
               </button>
               <button
+                type="button"
                 onclick="toggleShelf('${book.id}')"
-                class="px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+                class="tap-btn px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
                   inShelf
                     ? 'bg-emerald-50 border-emerald-600 text-emerald-800'
                     : 'bg-white border-gray-300 text-gray-700 hover:border-[#14533C]'
@@ -1796,13 +1755,15 @@
       const idx = appState.shelfIds.indexOf(bookId);
       if (idx > -1) {
         appState.shelfIds.splice(idx, 1);
+        showToast("已从书架移出", "📚");
       } else {
         if (!appState.isPro && appState.shelfIds.length >= FREE_SHELF_LIMIT) {
-          alert(`免费版云端书架最多支持同步 ${FREE_SHELF_LIMIT} 本藏书。\n升级 Pro 会员即可解锁无限云端书架！`);
+          showToast(`免费版书架上限 ${FREE_SHELF_LIMIT} 本，点击升级 Pro 解锁无限`, "👑");
           openProModal();
           return;
         }
         appState.shelfIds.push(bookId);
+        showToast("已加入我的书架", "✓");
       }
       saveLocalState();
       updateAllUI();
@@ -1821,11 +1782,11 @@
     function setShelfFilter(filter) {
       appState.shelfFilter = filter;
       document.getElementById("shelfTabAll").className = filter === "all"
-        ? "px-3 py-1 rounded-full bg-[#14533C] text-white font-medium"
-        : "px-3 py-1 rounded-full bg-[#F3EFE6] text-gray-700 font-medium";
+        ? "tap-btn px-3 py-1 rounded-full bg-[#14533C] text-white font-medium cursor-pointer"
+        : "tap-btn px-3 py-1 rounded-full bg-[#F3EFE6] text-gray-700 font-medium cursor-pointer";
       document.getElementById("shelfTabNoted").className = filter === "noted"
-        ? "px-3 py-1 rounded-full bg-[#14533C] text-white font-medium"
-        : "px-3 py-1 rounded-full bg-[#F3EFE6] text-gray-700 font-medium";
+        ? "tap-btn px-3 py-1 rounded-full bg-[#14533C] text-white font-medium cursor-pointer"
+        : "tap-btn px-3 py-1 rounded-full bg-[#F3EFE6] text-gray-700 font-medium cursor-pointer";
       renderShelfDrawer();
     }
 
@@ -1847,7 +1808,7 @@
         container.innerHTML = `
           <div class="text-center py-14 px-4 bg-white rounded-2xl border border-dashed border-[#D6D0C4]">
             <p class="text-xs text-gray-500 mb-3">书架暂无藏书</p>
-            <button onclick="closeShelfDrawer()" class="emerald-btn text-white px-4 py-2 rounded-xl text-xs font-semibold">去添加书籍</button>
+            <button type="button" onclick="closeShelfDrawer()" class="tap-btn emerald-btn text-white px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">去添加书籍</button>
           </div>
         `;
         return;
@@ -1862,10 +1823,10 @@
                 <h4 class="text-sm font-bold text-gray-900">${book.title}</h4>
                 <p class="text-xs text-gray-500">${book.author}</p>
               </div>
-              <button onclick="toggleShelf('${book.id}')" class="text-xs text-gray-400 hover:text-red-600">移出</button>
+              <button type="button" onclick="toggleShelf('${book.id}')" class="text-xs text-gray-400 hover:text-red-600 cursor-pointer">移出</button>
             </div>
             ${note ? `<div class="mt-2 p-2 rounded-lg bg-emerald-50 text-xs text-emerald-900">📝 ${note}</div>` : ''}
-            <button onclick="closeShelfDrawer(); openReader('${book.id}');" class="mt-3 w-full emerald-btn text-white py-2 rounded-xl text-xs font-semibold">
+            <button type="button" onclick="closeShelfDrawer(); openReader('${book.id}');" class="tap-btn mt-3 w-full emerald-btn text-white py-2 rounded-xl text-xs font-semibold cursor-pointer">
               📖 进入深度精读 / 记笔记
             </button>
           </div>
@@ -1873,9 +1834,46 @@
       }).join("");
     }
 
-    // ==========================================
-    // 深度长篇精读渲染引擎
-    // ==========================================
+    function applyReaderFontSize() {
+      const content = document.getElementById("readerContent");
+      const btn = document.getElementById("readerFontBtn");
+      if (appState.largeFont) {
+        content.classList.remove("text-sm", "sm:text-[15px]", "leading-7");
+        content.classList.add("text-base", "sm:text-[17px]", "leading-8");
+        btn.classList.add("bg-[#14533C]", "text-white", "border-[#14533C]");
+        btn.classList.remove("bg-[#F7F4EE]", "text-gray-700", "border-[#E5DFD5]");
+      } else {
+        content.classList.remove("text-base", "sm:text-[17px]", "leading-8");
+        content.classList.add("text-sm", "sm:text-[15px]", "leading-7");
+        btn.classList.remove("bg-[#14533C]", "text-white", "border-[#14533C]");
+        btn.classList.add("bg-[#F7F4EE]", "text-gray-700", "border-[#E5DFD5]");
+      }
+    }
+
+    function toggleReaderFontSize() {
+      appState.largeFont = !appState.largeFont;
+      applyReaderFontSize();
+      saveLocalState();
+      showToast(appState.largeFont ? "已切换为舒适大字号" : "已切换为标准字号", "A");
+    }
+
+    function scrollReaderTo(id) {
+      const content = document.getElementById("readerContent");
+      const target = document.getElementById(id);
+      if (content && target) {
+        content.scrollTo({ top: target.offsetTop - 20, behavior: "smooth" });
+      }
+    }
+
+    function updateReaderProgress() {
+      const content = document.getElementById("readerContent");
+      const bar = document.getElementById("readerProgressBar");
+      if (!content || !bar) return;
+      const maxScroll = content.scrollHeight - content.clientHeight;
+      const pct = maxScroll > 0 ? Math.min(100, Math.round((content.scrollTop / maxScroll) * 100)) : 0;
+      bar.style.width = `${pct}%`;
+    }
+
     function openReader(bookId) {
       const book = getAllBooks().find(b => b.id === bookId);
       if (!book) return;
@@ -1885,7 +1883,6 @@
       }
       appState.activeBookId = bookId;
 
-      // 兼容旧本地缓存中未包含深度字段的书籍
       const enriched = book.pillars
         ? book
         : { ...book, ...buildDeepReadingPayload(book.title, book.author, book.category, book.quote) };
@@ -1897,7 +1894,6 @@
       document.getElementById("readerShelfBtn").textContent = appState.shelfIds.includes(bookId) ? "✓ 已在书架" : "+ 加入书架";
 
       document.getElementById("readerContent").innerHTML = `
-        <!-- 01. 全书背景与核心题眼 -->
         <section id="sec_overview" class="space-y-3">
           <div class="p-5 rounded-2xl bg-gradient-to-br from-[#F3EFE6] to-[#FAF7F0] border border-[#E2D6B8]">
             <div class="text-xs font-extrabold tracking-wider text-[#8C6D1F] uppercase mb-1.5">01 · 全书灵魂题眼</div>
@@ -1905,11 +1901,10 @@
           </div>
           <div class="p-5 rounded-2xl bg-white border border-[#EAE5DC]">
             <h4 class="text-sm font-bold text-gray-900 mb-2">📚 成书背景与核心问题域</h4>
-            <p class="text-xs sm:text-sm text-gray-700 leading-7">${enriched.background}</p>
+            <p class="text-gray-700 leading-7">${enriched.background}</p>
           </div>
         </section>
 
-        <!-- 02. 六大底层逻辑深度拆解 -->
         <section id="sec_pillars" class="space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="text-base sm:text-lg font-extrabold text-[#14533C]">02 · 六大底层逻辑与核心章节深度拆解</h4>
@@ -1920,15 +1915,14 @@
               <div class="p-4 sm:p-5 rounded-2xl bg-white border border-[#EAE5DC] shadow-2xs">
                 <div class="flex items-center gap-2 mb-1.5">
                   <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-[#14533C] font-mono text-xs font-bold">0${idx + 1}</span>
-                  <h5 class="font-bold text-gray-900 text-sm sm:text-base">${p.title}</h5>
+                  <h5 class="font-bold text-gray-900">${p.title}</h5>
                 </div>
-                <p class="text-xs sm:text-sm text-gray-700 leading-7">${p.detail}</p>
+                <p class="text-gray-700 leading-7">${p.detail}</p>
               </div>
             `).join("")}
           </div>
         </section>
 
-        <!-- 03. 核心思维模型与关键术语 -->
         <section id="sec_models" class="space-y-3">
           <h4 class="text-base sm:text-lg font-extrabold text-[#14533C]">03 · 跨学科思维模型与核心概念工具箱</h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -1941,25 +1935,23 @@
           </div>
         </section>
 
-        <!-- 04. 经典原声金句与深度解读 -->
         <section id="sec_quotes" class="space-y-3">
           <h4 class="text-base sm:text-lg font-extrabold text-[#14533C]">04 · 经典原声摘录与实战注解</h4>
           <div class="space-y-3">
             ${enriched.deepQuotes.map(q => `
               <div class="p-4 rounded-2xl bg-white border-l-4 border-[#D4AF37] border border-[#EAE5DC]">
-                <p class="font-bold text-gray-900 text-xs sm:text-sm mb-1.5">${q.text}</p>
+                <p class="font-bold text-gray-900 mb-1.5">${q.text}</p>
                 <p class="text-xs text-gray-600 leading-6">${q.note}</p>
               </div>
             `).join("")}
           </div>
         </section>
 
-        <!-- 05. 可直接落地的行动检查清单 -->
         <section id="sec_action" class="space-y-3 pb-2">
           <h4 class="text-base sm:text-lg font-extrabold text-[#14533C]">05 · 本周可落地的 3 步行动检查清单</h4>
           <div class="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
             ${enriched.actions.map((act, idx) => `
-              <div class="flex items-start gap-2.5 text-xs sm:text-sm text-emerald-950">
+              <div class="flex items-start gap-2.5 text-emerald-950">
                 <span class="w-5 h-5 rounded-full bg-[#14533C] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
                 <span class="leading-6">${act}</span>
               </div>
@@ -1968,6 +1960,9 @@
         </section>
       `;
 
+      applyReaderFontSize();
+      document.getElementById("readerContent").scrollTop = 0;
+      document.getElementById("readerProgressBar").style.width = "0%";
       document.getElementById("readerModal").classList.remove("hidden");
     }
 
@@ -1976,7 +1971,7 @@
       if (!book) return;
       const text = `【智读社深度精读】《${book.title}》\n核心题眼：${book.quote}\n快来智读社一起 15 分钟深度拆解全球经典！`;
       if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-      alert(`已复制《${book.title}》深度精读摘要到剪贴板，可直接转发给好友！`);
+      showToast(`已复制《${book.title}》精读摘要`, "🔁");
     }
 
     function closeReaderModal() {
@@ -1999,18 +1994,18 @@
       saveLocalState();
       updateAllUI();
       if (appState.user) syncToCloudNow(true);
-      alert("笔记已保存至「我的书架」！点击右上角「我的书架」即可查看。");
+      showToast("读书笔记已保存至书架", "📝");
     }
 
     function handleAiAnalyze() {
       const input = document.getElementById("aiBookInput");
       const rawTitle = input.value.trim().replace(/[《》]/g, "");
       if (!rawTitle) {
-        alert("请输入想要拆解的书名");
+        showToast("请输入想要拆解的书名", "⚠️");
         return;
       }
       if (!appState.isPro && appState.freeAiUsed >= 1) {
-        alert("今日免费 AI 拆书额度已用完，开通 Pro 会员即可无限次生成深度精读报告！");
+        showToast("今日免费额度已用完，开通 Pro 解锁无限拆书", "👑");
         openProModal();
         return;
       }
@@ -2062,15 +2057,20 @@
       };
       document.querySelectorAll(".cat-btn").forEach(btn => {
         if (btn.textContent.trim() === labelMap[cat]) {
-          btn.className = "cat-btn active px-3 py-1 rounded-full text-xs font-semibold bg-[#14533C] text-white";
+          btn.className = "tap-btn cat-btn active px-3 py-1 rounded-full text-xs font-semibold bg-[#14533C] text-white cursor-pointer";
         } else {
-          btn.className = "cat-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]";
+          btn.className = "tap-btn cat-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C] cursor-pointer";
         }
       });
       renderBooksGrid();
     }
 
     function filterBooks() {
+      const val = (document.getElementById("topSearchInput")?.value || "").trim();
+      const clearBtn = document.getElementById("clearSearchBtn");
+      if (clearBtn) {
+        clearBtn.classList.toggle("hidden", val.length === 0);
+      }
       renderBooksGrid();
       renderClubPosts();
     }
@@ -2091,7 +2091,7 @@
       appState.focus = document.getElementById("inputFocus").value;
       saveLocalState();
       updateAllUI();
-      alert("个人设置已保存！");
+      showToast("个人设置已保存", "👤");
     }
 
     function resetNewVisitor() {
@@ -2105,7 +2105,7 @@
       appState.notes = {};
       saveLocalState();
       updateAllUI();
-      alert("已重置为全新访客状态！");
+      showToast("已重置为新访客", "↺");
     }
 
     function saveSupabaseConfig() {
@@ -2115,7 +2115,7 @@
       localStorage.setItem("sb_key", key);
       if (url && key) {
         initSupabase(url, key);
-        alert("Supabase 配置已保存并连接！");
+        showToast("Supabase 配置已保存并连接", "☁️");
       }
     }
 
@@ -2125,7 +2125,7 @@
       document.getElementById("sbUrlInput").value = "";
       document.getElementById("sbKeyInput").value = "";
       supabaseClient = null;
-      alert("已清除本地 Supabase 配置。");
+      showToast("已清除 Supabase 配置", "✓");
     }
 
     function updateAuthUI() {

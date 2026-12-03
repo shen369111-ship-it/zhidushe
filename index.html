@@ -1,11 +1,9 @@
-已将微信支付与支付宝收款码的归属互换：现在微信支付默认显示 IMG_0485.jpeg，支付宝切换显示 IMG_0486.jpeg。
-完整单文件代码（直接覆盖 GitHub 仓库的 index.html）
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>智读社 MINDBRIEF AI · 全球顶尖经典结构化精读智库</title>
+  <title>智读社 MINDBRIEF AI · 全球顶尖经典结构化精读与书社</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -23,6 +21,11 @@
     .emerald-btn:hover {
       background-color: #0F3F2D;
     }
+    .paper-card {
+      background: #FFFFFF;
+      border: 1px solid #EAE5DC;
+      box-shadow: 0 4px 20px -10px rgba(20, 83, 60, 0.08);
+    }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -36,55 +39,64 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- 顶部导航栏 -->
-  <header class="sticky top-0 z-30 bg-[#FBF9F5]/95 backdrop-blur border-b border-[#EAE5DC]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 bg-[#FBF9F5]/95 backdrop-blur-md border-b border-[#EAE5DC]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
       <!-- 左侧 Logo -->
       <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" onclick="window.scrollTo({top:0, behavior:'smooth'})">
-        <div class="w-9 h-9 rounded-lg emerald-btn text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm">
+        <div class="w-9 h-9 rounded-xl emerald-btn text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm">
           智
         </div>
         <div>
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-base tracking-tight text-gray-900">智读社</span>
-            <span class="text-[11px] font-semibold tracking-wider text-[#9A7B2C] uppercase">MINDBRIEF AI</span>
+            <span class="text-[10px] font-bold tracking-wider text-[#9A7B2C] uppercase hidden sm:inline">MINDBRIEF AI</span>
           </div>
-          <p class="text-[11px] text-gray-500 hidden sm:block">全球顶尖经典结构化精读智库</p>
+          <p class="text-[11px] text-gray-500 hidden lg:block">全球顶尖经典结构化精读与书社</p>
         </div>
       </div>
 
       <!-- 中间搜索框 -->
-      <div class="flex-1 max-w-md hidden md:block">
+      <div class="flex-1 max-w-sm hidden md:block">
         <div class="relative">
           <input
             id="topSearchInput"
             type="text"
-            placeholder="搜索书名、作者或核心思想（如：纳瓦尔、反脆弱）..."
+            placeholder="搜索书名、作者或书社笔记..."
             oninput="filterBooks()"
-            class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-[#E5DFD5] rounded-full focus:outline-none focus:border-[#14533C]"
+            class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-[#E5DFD5] rounded-full focus:outline-none focus:border-[#14533C] transition"
           />
           <span class="absolute left-3 top-2.5 text-gray-400 text-sm">🔍</span>
         </div>
       </div>
 
       <!-- 右侧功能按钮 -->
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- 书社发帖按钮 -->
+        <button
+          onclick="openComposerModal()"
+          class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F3EFE6] hover:bg-[#EAE3D2] border border-[#E2D9C5] text-xs sm:text-sm font-semibold text-[#14533C] transition"
+        >
+          <span>✍️</span>
+          <span>发书帖</span>
+        </button>
+
         <!-- 我的书架按钮 -->
         <button
           onclick="openShelfDrawer()"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E5DFD5] hover:border-[#14533C] text-sm font-medium text-gray-800 transition shadow-xs"
+          class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-[#E5DFD5] hover:border-[#14533C] text-xs sm:text-sm font-medium text-gray-800 transition shadow-2xs"
         >
           <span>📚</span>
-          <span>我的书架</span>
+          <span class="hidden sm:inline">我的书架</span>
           <span id="shelfCountBadge" class="ml-0.5 px-1.5 py-0.2 text-xs font-bold rounded-full bg-[#14533C] text-white">1</span>
         </button>
 
         <!-- 个人中心按钮 -->
         <button
           onclick="openProfileModal()"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E5DFD5] hover:border-[#14533C] text-sm font-medium text-gray-800 transition"
+          class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white border border-[#E5DFD5] hover:border-[#14533C] text-xs sm:text-sm font-medium text-gray-800 transition"
         >
           <span>👤</span>
-          <span id="navUserName" class="max-w-[84px] truncate">终身学习者</span>
+          <span id="navUserName" class="max-w-[76px] truncate hidden sm:inline">终身学习者</span>
           <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500" title="云端同步状态"></span>
         </button>
 
@@ -92,7 +104,7 @@
         <button
           id="navProBtn"
           onclick="openProModal()"
-          class="flex items-center gap-1 px-3.5 py-1.5 rounded-full gold-gradient text-white text-sm font-semibold shadow-sm hover:opacity-95 transition"
+          class="flex items-center gap-1 px-3 sm:px-3.5 py-1.5 rounded-full gold-gradient text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 transition"
         >
           <span>✨ 升级 Pro</span>
         </button>
@@ -100,11 +112,12 @@
     </div>
   </header>
 
-  <!-- 主视觉 Hero 区域 -->
+  <!-- 主内容区 -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Hero 视觉区 -->
     <div class="text-center max-w-3xl mx-auto">
       <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F3EFE6] border border-[#E6DEC8] text-xs font-medium text-[#7A6224] mb-5">
-        <span>✨ Gemini 3 知识引擎驱动 · 15 分钟吸收人类顶尖智慧结晶</span>
+        <span>✨ Gemini 3 知识引擎驱动 · 15 分钟精读 + 书友长短文与图文共创</span>
       </div>
 
       <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight mb-4">
@@ -112,7 +125,7 @@
       </h1>
 
       <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-8">
-        精选人类文明史上最具影响力的商业、哲学、科学与心理学巨著，提炼核心命题、章节脉络与行动框架，支持输入任意书名即时 AI 深度拆解。
+        精选人类文明史上最具影响力的商业、哲学、科学与心理学巨著，支持输入任意书名即时 AI 拆解，也可在书社发布长短文与图文心得。
       </p>
 
       <!-- AI 深度拆解输入框 -->
@@ -163,19 +176,139 @@
 
     <!-- 书籍卡片网格 -->
     <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    <!-- ========================================================= -->
+    <!-- 书社广场板块：支持用户发布长文、短文与图片 -->
+    <!-- ========================================================= -->
+    <section id="clubSection" class="mt-16 pt-10 border-t border-[#EAE5DC]">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="text-[11px] font-bold tracking-widest text-[#14533C] uppercase mb-1">READING SALON · 书社长短文与图文交流</div>
+          <h2 class="text-2xl font-bold text-gray-900">智读社 · 书友共创广场</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setClubFilter('all')" id="clubFilterAll" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14533C] text-white">全部动态</button>
+          <button onclick="setClubFilter('short')" id="clubFilterShort" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700">短文随笔</button>
+          <button onclick="setClubFilter('long')" id="clubFilterLong" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700">深度长文</button>
+          <button onclick="openComposerModal()" class="gold-gradient text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-xs">
+            + 发布长短文 / 图片
+          </button>
+        </div>
+      </div>
+
+      <!-- 书社内容流 -->
+      <div id="clubPostsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
   </main>
 
   <!-- 页脚 -->
-  <footer class="border-t border-[#EAE5DC] py-6 text-center text-xs text-gray-500">
+  <footer class="border-t border-[#EAE5DC] py-6 text-center text-xs text-gray-500 bg-[#F7F4EE]">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
       <span>智读社 MINDBRIEF AI · 洞察思想底层逻辑</span>
       <div class="flex items-center gap-4">
+        <button onclick="openComposerModal()" class="hover:text-gray-900">发布书社文章</button>
         <button onclick="openShelfDrawer()" class="hover:text-gray-900">我的书架</button>
         <button onclick="openProfileModal()" class="hover:text-gray-900">个人中心与云端同步</button>
         <button onclick="openProModal()" class="hover:text-gray-900">会员权益与开通</button>
       </div>
     </div>
   </footer>
+
+  <!-- ========================================================= -->
+  <!-- 弹窗：书社发布器（支持长文/短文 + 链接或本地图片） -->
+  <!-- ========================================================= -->
+  <div id="composerModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/55 backdrop-blur-xs" onclick="closeComposerModal()"></div>
+    <div class="relative bg-white w-full max-w-2xl max-h-[92vh] rounded-2xl shadow-2xl border border-[#E5DFD5] overflow-hidden flex flex-col">
+      <div class="px-6 py-4 bg-[#14533C] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">✍️ 发布书社长短文与图片</h3>
+          <p class="text-xs text-emerald-100 mt-0.5">分享你的阅读摘录、深度长文分析或书桌/书页实拍图</p>
+        </div>
+        <button onclick="closeComposerModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-6 space-y-4 text-sm">
+        <!-- 类型与关联书名 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">文章体裁</label>
+            <select id="postTypeInput" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs bg-white">
+              <option value="short">💬 短文随笔（金句/书摘/简评）</option>
+              <option value="long">📜 深度长文（体系拆解/长篇书评）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">关联书名（选填）</label>
+            <input id="postBookInput" type="text" placeholder="例如：《原则》或《纳瓦尔宝典》" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs" />
+          </div>
+        </div>
+
+        <!-- 标题 -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">文章标题</label>
+          <input id="postTitleInput" type="text" placeholder="写一个吸引书友的标题（长文建议写明核心观点）..." class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm" />
+        </div>
+
+        <!-- 正文内容 -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">正文内容（支持多段长文排版）</label>
+          <textarea
+            id="postContentInput"
+            rows="6"
+            placeholder="写下你的阅读思考、逻辑推演或感悟……支持多行段落。"
+            class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm leading-relaxed"
+          ></textarea>
+        </div>
+
+        <!-- 图片支持：支持输入图片网址 或 选择本地图片 -->
+        <div class="p-4 rounded-xl bg-[#FBF9F5] border border-[#EAE5DC] space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-gray-800">🖼️ 添加配图（支持图片链接或本地选图）</label>
+            <button type="button" onclick="clearComposerImage()" class="text-[11px] text-red-600 hover:underline">清除图片</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input
+              id="postImageUrlInput"
+              type="text"
+              placeholder="粘贴图片 URL（如 https://...）"
+              oninput="previewUrlImage()"
+              class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-mono"
+            />
+            <label class="flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-dashed border-[#14533C] text-[#14533C] rounded-lg text-xs font-semibold cursor-pointer hover:bg-emerald-50/50">
+              <span>📁 从设备选择图片</span>
+              <input id="postImageFileInput" type="file" accept="image/*" onchange="handleLocalImageUpload(event)" class="hidden" />
+            </label>
+          </div>
+          <div id="composerImagePreviewBox" class="hidden pt-1">
+            <img id="composerImagePreview" src="" alt="配图预览" class="max-h-48 rounded-xl border border-gray-200 object-cover" />
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-white border-t border-[#EAE5DC] flex items-center justify-end gap-2.5">
+        <button onclick="closeComposerModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-xs font-semibold text-gray-700">取消</button>
+        <button onclick="submitClubPost()" class="emerald-btn text-white px-6 py-2 rounded-xl text-xs font-bold shadow-xs">
+          发布到书社广场
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 弹窗：书社长文 / 图文详情阅读器 -->
+  <!-- ========================================================= -->
+  <div id="postDetailModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-xs" onclick="closePostDetailModal()"></div>
+    <div class="relative bg-white w-full max-w-2xl max-h-[88vh] rounded-2xl shadow-2xl border border-[#E5DFD5] overflow-hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-[#EAE5DC] flex items-center justify-between bg-[#FBF9F5]">
+        <div id="detailMetaBadge" class="text-xs font-bold text-[#14533C]">深度长文</div>
+        <button onclick="closePostDetailModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center">✕</button>
+      </div>
+      <div id="postDetailBody" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+    </div>
+  </div>
 
   <!-- ========================================================= -->
   <!-- 抽屉：📚 我的书架 -->
@@ -273,7 +406,6 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-6 space-y-5">
-        <!-- 1. 套餐选择 -->
         <div>
           <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">1. 选择适合你的知识投资方案</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -310,7 +442,6 @@
           </div>
         </div>
 
-        <!-- 2. 微信 / 支付宝收款二维码区 -->
         <div class="bg-[#FBF9F5] rounded-2xl p-5 border border-[#EAE5DC]">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <span class="text-xs font-bold text-gray-700">2. 选择支付方式并扫码付款</span>
@@ -325,7 +456,6 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
-            <!-- 左侧真实收款二维码框 -->
             <div class="sm:col-span-5 flex flex-col items-center justify-center bg-white p-3 rounded-xl border border-gray-200 shadow-2xs">
               <div class="w-44 h-44 rounded-lg overflow-hidden bg-white flex items-center justify-center">
                 <img
@@ -338,7 +468,6 @@
               <span id="payChannelHint" class="text-[11px] font-semibold text-[#07C160] mt-2">请使用微信扫一扫支付</span>
             </div>
 
-            <!-- 右侧订单详情与备注复制 -->
             <div class="sm:col-span-7 space-y-3 text-xs">
               <div class="flex justify-between py-1.5 border-b border-gray-200/70">
                 <span class="text-gray-500">开通方案：</span>
@@ -411,7 +540,6 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-6 space-y-6 text-sm">
-        <!-- 1. 多用户独立账号登录/注册区 -->
         <div class="p-4 rounded-xl bg-[#F8F6F0] border border-[#E5DFD5]">
           <div class="flex items-center justify-between mb-3">
             <span class="font-bold text-gray-900">🔐 独立账号登录 / 注册（多人数据隔离）</span>
@@ -440,7 +568,6 @@
           </div>
         </div>
 
-        <!-- 2. 个人档案与阅读偏好 -->
         <div>
           <h4 class="font-bold text-gray-900 mb-3">👤 个人档案与阅读偏好</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
@@ -464,7 +591,6 @@
           </div>
         </div>
 
-        <!-- 3. 站长收款码配置 -->
         <div class="pt-4 border-t border-gray-200">
           <h4 class="font-bold text-gray-900 mb-2">💰 站长收款二维码配置（微信 & 支付宝）</h4>
           <div class="space-y-2.5 text-xs">
@@ -480,7 +606,6 @@
           </div>
         </div>
 
-        <!-- 4. Supabase 云端数据库配置 -->
         <div class="pt-4 border-t border-gray-200">
           <div class="flex items-center justify-between mb-2">
             <h4 class="font-bold text-gray-900">☁️ Supabase 云端数据库配置</h4>
@@ -613,7 +738,35 @@
     ];
 
     // ==========================================
-    // 3. 应用状态管理
+    // 3. 书社默认精选长短文示例
+    // ==========================================
+    const DEFAULT_CLUB_POSTS = [
+      {
+        id: "post_seed_1",
+        type: "long",
+        author: "前沿思考笔记",
+        bookTitle: "《反脆弱》",
+        title: "为什么真正的个人护城河，是“杠铃策略 + 长期现金流”？",
+        content: "很多人在做资产配置或个人发展时，最容易陷入“中庸陷阱”——把精力平均分散在低收益但缺乏壁垒的事务上。\n\n塔勒布的杠铃策略给了我们非常清晰的工程学视角：一端守住绝对安全边际与稳定现金流，确保在任何外部波动下都能从容生存；另一端把有限的资源投入高赔率、非对称的复利资产与独立创造中。\n\n在书社里写长文、整理结构化笔记的过程本身，也是把模糊直觉变成可复用认知资产的实践。",
+        image: "",
+        likes: 18,
+        createdAt: "今天 07:40"
+      },
+      {
+        id: "post_seed_2",
+        type: "short",
+        author: "终身学习者",
+        bookTitle: "《纳瓦尔宝典》",
+        title: "把阅读从“囤积感”变成“决策清单”",
+        content: "读完一本书最忌讳合上就忘。每次拆解完一本经典，只留一条真正能在本周落地的行动原则，比读十本走马观花的书更有复利。",
+        image: "",
+        likes: 12,
+        createdAt: "今天 06:55"
+      }
+    ];
+
+    // ==========================================
+    // 4. 应用状态管理
     // ==========================================
     const DEFAULT_SB_URL = "https://huvhgikwoermzoosvozn.supabase.co";
 
@@ -626,8 +779,10 @@
       shelfIds: ["principles"],
       notes: {},
       customBooks: [],
+      clubPosts: [],
       orders: [],
       currentCategory: "全部精选",
+      clubFilter: "all",
       shelfFilter: "all",
       activeBookId: null,
       user: null,
@@ -637,14 +792,19 @@
     };
 
     let supabaseClient = null;
+    let composerImageData = "";
 
     function initApp() {
-      const saved = localStorage.getItem("mindbrief_state_v5");
+      const saved = localStorage.getItem("mindbrief_state_v6");
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
           appState = { ...appState, ...parsed };
         } catch (e) {}
+      }
+
+      if (!appState.clubPosts || appState.clubPosts.length === 0) {
+        appState.clubPosts = [...DEFAULT_CLUB_POSTS];
       }
 
       const sbUrl = localStorage.getItem("sb_url") || DEFAULT_SB_URL;
@@ -665,7 +825,7 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem("mindbrief_state_v5", JSON.stringify({
+      localStorage.setItem("mindbrief_state_v6", JSON.stringify({
         nickname: appState.nickname,
         focus: appState.focus,
         isPro: appState.isPro,
@@ -674,12 +834,218 @@
         shelfIds: appState.shelfIds,
         notes: appState.notes,
         customBooks: appState.customBooks,
+        clubPosts: appState.clubPosts,
         orders: appState.orders
       }));
     }
 
     // ==========================================
-    // 4. 支付系统与收银台逻辑
+    // 5. 书社长短文与图片发布 / 浏览逻辑
+    // ==========================================
+    function openComposerModal() {
+      composerImageData = "";
+      document.getElementById("postTitleInput").value = "";
+      document.getElementById("postBookInput").value = "";
+      document.getElementById("postContentInput").value = "";
+      document.getElementById("postImageUrlInput").value = "";
+      document.getElementById("postImageFileInput").value = "";
+      document.getElementById("composerImagePreviewBox").classList.add("hidden");
+      document.getElementById("composerModal").classList.remove("hidden");
+    }
+
+    function closeComposerModal() {
+      document.getElementById("composerModal").classList.add("hidden");
+    }
+
+    function previewUrlImage() {
+      const url = document.getElementById("postImageUrlInput").value.trim();
+      const box = document.getElementById("composerImagePreviewBox");
+      const img = document.getElementById("composerImagePreview");
+      if (url) {
+        composerImageData = url;
+        img.src = url;
+        box.classList.remove("hidden");
+      } else {
+        composerImageData = "";
+        box.classList.add("hidden");
+      }
+    }
+
+    function handleLocalImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        alert("图片建议控制在 2.5MB 以内，以保证页面加载与同步流畅。");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        composerImageData = e.target.result;
+        document.getElementById("postImageUrlInput").value = "[本地已选图片]";
+        document.getElementById("composerImagePreview").src = composerImageData;
+        document.getElementById("composerImagePreviewBox").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearComposerImage() {
+      composerImageData = "";
+      document.getElementById("postImageUrlInput").value = "";
+      document.getElementById("postImageFileInput").value = "";
+      document.getElementById("composerImagePreviewBox").classList.add("hidden");
+    }
+
+    async function submitClubPost() {
+      const type = document.getElementById("postTypeInput").value;
+      const bookTitle = document.getElementById("postBookInput").value.trim();
+      const title = document.getElementById("postTitleInput").value.trim();
+      const content = document.getElementById("postContentInput").value.trim();
+
+      if (!title || !content) {
+        alert("请填写文章标题与正文内容");
+        return;
+      }
+
+      const newPost = {
+        id: "post_" + Date.now(),
+        type,
+        author: appState.nickname || "终身学习者",
+        bookTitle: bookTitle ? (bookTitle.startsWith("《") ? bookTitle : `《${bookTitle}》`) : "",
+        title,
+        content,
+        image: composerImageData || "",
+        likes: 1,
+        createdAt: "刚刚发布"
+      };
+
+      appState.clubPosts.unshift(newPost);
+      saveLocalState();
+      renderClubPosts();
+      closeComposerModal();
+
+      if (appState.user && supabaseClient) {
+        await syncToCloudNow(true);
+      }
+
+      document.getElementById("clubSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function setClubFilter(filter) {
+      appState.clubFilter = filter;
+      const tabs = {
+        all: "clubFilterAll",
+        short: "clubFilterShort",
+        long: "clubFilterLong"
+      };
+      Object.entries(tabs).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        el.className = key === filter
+          ? "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14533C] text-white"
+          : "px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700";
+      });
+      renderClubPosts();
+    }
+
+    function renderClubPosts() {
+      const container = document.getElementById("clubPostsGrid");
+      const keyword = (document.getElementById("topSearchInput")?.value || "").trim().toLowerCase();
+      const list = (appState.clubPosts || []).filter(post => {
+        const matchType = appState.clubFilter === "all" || post.type === appState.clubFilter;
+        const matchKey = !keyword ||
+          post.title.toLowerCase().includes(keyword) ||
+          post.content.toLowerCase().includes(keyword) ||
+          (post.bookTitle || "").toLowerCase().includes(keyword);
+        return matchType && matchKey;
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-dashed border-[#D6D0C4]">
+            <p class="text-sm text-gray-500 mb-3">暂无符合筛选条件的书社内容</p>
+            <button onclick="openComposerModal()" class="emerald-btn text-white px-4 py-2 rounded-xl text-xs font-semibold">发布第一篇书社文章</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(post => {
+        const isLong = post.type === "long";
+        const previewText = post.content.length > 150 ? post.content.slice(0, 150) + "..." : post.content;
+        return `
+          <article class="paper-card rounded-2xl p-6 flex flex-col justify-between transition hover:border-[#14533C]/40">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                    isLong ? 'bg-[#14533C] text-white' : 'bg-[#F3EFE6] text-[#7A6224]'
+                  }">
+                    ${isLong ? '📜 深度长文' : '💬 短文随笔'}
+                  </span>
+                  ${post.bookTitle ? `<span class="text-xs font-semibold text-[#9A7B2C]">${post.bookTitle}</span>` : ''}
+                </div>
+                <span class="text-[11px] text-gray-400">${post.createdAt || '刚刚'}</span>
+              </div>
+
+              <h3 onclick="openPostDetail('${post.id}')" class="text-lg font-bold text-gray-900 mb-2 cursor-pointer hover:text-[#14533C] transition">
+                ${post.title}
+              </h3>
+
+              <p onclick="openPostDetail('${post.id}')" class="text-xs sm:text-sm text-gray-600 leading-relaxed whitespace-pre-line cursor-pointer mb-4">
+                ${previewText}
+              </p>
+
+              ${post.image ? `
+                <div onclick="openPostDetail('${post.id}')" class="mb-4 rounded-xl overflow-hidden border border-[#EAE5DC] bg-[#FBF9F5] cursor-pointer">
+                  <img src="${post.image}" alt="${post.title}" class="w-full max-h-60 object-cover hover:scale-[1.01] transition duration-300" />
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="pt-3 border-t border-[#F2EFE9] flex items-center justify-between text-xs">
+              <span class="text-gray-500 font-medium">作者：${post.author}</span>
+              <div class="flex items-center gap-3">
+                <button onclick="likePost('${post.id}')" class="flex items-center gap-1 text-gray-600 hover:text-[#14533C] font-semibold">
+                  <span>👍</span>
+                  <span>${post.likes || 0}</span>
+                </button>
+                <button onclick="openPostDetail('${post.id}')" class="text-[#14533C] font-bold hover:underline">
+                  ${isLong ? '阅读全文 →' : '查看详情 →'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function likePost(postId) {
+      const target = appState.clubPosts.find(p => p.id === postId);
+      if (target) {
+        target.likes = (target.likes || 0) + 1;
+        saveLocalState();
+        renderClubPosts();
+      }
+    }
+
+    function openPostDetail(postId) {
+      const post = appState.clubPosts.find(p => p.id === postId);
+      if (!post) return;
+      document.getElementById("detailMetaBadge").textContent =
+        `${post.type === "long" ? "📜 深度长文" : "💬 短文随笔"} · ${post.author} · ${post.bookTitle || "书社自由分享"}`;
+      document.getElementById("postDetailBody").innerHTML = `
+        <h2 class="text-2xl font-extrabold text-gray-900">${post.title}</h2>
+        ${post.image ? `<img src="${post.image}" alt="${post.title}" class="w-full max-h-96 object-contain rounded-xl border border-[#EAE5DC] bg-[#FBF9F5]" />` : ''}
+        <div class="text-sm sm:text-base text-gray-800 leading-8 whitespace-pre-line">${post.content}</div>
+      `;
+      document.getElementById("postDetailModal").classList.remove("hidden");
+    }
+
+    function closePostDetailModal() {
+      document.getElementById("postDetailModal").classList.add("hidden");
+    }
+
+    // ==========================================
+    // 6. 支付系统与收银台逻辑
     // ==========================================
     function generateOrderNo() {
       const now = new Date();
@@ -795,7 +1161,7 @@
     }
 
     // ==========================================
-    // 5. Supabase 初始化与独立账号隔离
+    // 7. Supabase 初始化与独立账号隔离
     // ==========================================
     function initSupabase(url, key) {
       try {
@@ -932,7 +1298,7 @@
     }
 
     // ==========================================
-    // 6. 书库渲染与加入/移出书架交互
+    // 8. 书库渲染与加入/移出书架交互
     // ==========================================
     function getAllBooks() {
       return [...appState.customBooks, ...DEFAULT_BOOKS];
@@ -951,7 +1317,7 @@
         const inShelf = appState.shelfIds.includes(book.id);
         const locked = book.isPro && !appState.isPro;
         return `
-          <div class="bg-white rounded-2xl p-6 border border-[#EAE5DC] hover:border-[#14533C]/50 shadow-xs flex flex-col justify-between transition">
+          <div class="paper-card rounded-2xl p-6 hover:border-[#14533C]/50 flex flex-col justify-between transition">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
                 <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#F3EFE6] text-[#7A6224]">${book.category}</span>
@@ -1003,7 +1369,7 @@
     }
 
     // ==========================================
-    // 7. 📚 我的书架抽屉渲染与操作
+    // 9. 📚 我的书架抽屉渲染与操作
     // ==========================================
     function openShelfDrawer() {
       renderShelfDrawer();
@@ -1094,7 +1460,7 @@
     }
 
     // ==========================================
-    // 8. 15分钟精读弹窗与 AI 拆解
+    // 10. 15分钟精读弹窗与 AI 拆解
     // ==========================================
     function openReader(bookId) {
       const book = getAllBooks().find(b => b.id === bookId);
@@ -1209,7 +1575,7 @@
     }
 
     // ==========================================
-    // 9. 分类、个人中心与 UI 状态同步
+    // 11. 分类、个人中心与 UI 状态同步
     // ==========================================
     function setCategory(cat) {
       appState.currentCategory = cat;
@@ -1225,6 +1591,7 @@
 
     function filterBooks() {
       renderBooksGrid();
+      renderClubPosts();
     }
 
     function openProfileModal() {
@@ -1320,6 +1687,7 @@
 
       updateAuthUI();
       renderBooksGrid();
+      renderClubPosts();
       if (!document.getElementById("shelfDrawer").classList.contains("hidden")) {
         renderShelfDrawer();
       }
@@ -1329,4 +1697,3 @@
   </script>
 </body>
 </html>
-

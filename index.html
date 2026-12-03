@@ -160,9 +160,7 @@
     </div>
 
     <!-- 书籍卡片网格 -->
-    <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <!-- 由 JS 动态渲染 -->
-    </div>
+    <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
   </main>
 
   <!-- 页脚 -->
@@ -178,7 +176,7 @@
   </footer>
 
   <!-- ========================================================= -->
-  <!-- 抽屉：📚 我的书架（独立完整书架视图） -->
+  <!-- 抽屉：📚 我的书架 -->
   <!-- ========================================================= -->
   <div id="shelfDrawer" class="fixed inset-0 z-50 hidden">
     <div class="absolute inset-0 bg-black/45 backdrop-blur-xs" onclick="closeShelfDrawer()"></div>
@@ -217,7 +215,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 弹窗：15 分钟结构化精读阅读器（含 PRO 权限门禁） -->
+  <!-- 弹窗：15 分钟结构化精读阅读器 -->
   <!-- ========================================================= -->
   <div id="readerModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/55 backdrop-blur-xs" onclick="closeReaderModal()"></div>
@@ -256,12 +254,11 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 弹窗：商业级会员收银台与支付系统（微信 / 支付宝 / 三档套餐） -->
+  <!-- 弹窗：会员收银台与微信/支付宝收款码 -->
   <!-- ========================================================= -->
   <div id="proModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/60 backdrop-blur-xs" onclick="closeProModal()"></div>
     <div class="relative bg-white w-full max-w-2xl max-h-[92vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-[#E6DEC8]">
-      <!-- 顶部黑金尊享横幅 -->
       <div class="px-6 py-5 bg-gradient-to-r from-[#1A1A1A] via-[#26231D] to-[#14533C] text-white flex items-center justify-between">
         <div>
           <div class="flex items-center gap-2">
@@ -273,18 +270,12 @@
         <button onclick="closeProModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg">✕</button>
       </div>
 
-      <!-- 收银台主体内容 -->
       <div class="flex-1 overflow-y-auto p-6 space-y-5">
-        <!-- 第一步：选择会员套餐 -->
+        <!-- 1. 套餐选择 -->
         <div>
           <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">1. 选择适合你的知识投资方案</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <!-- 月度卡 -->
-            <div
-              onclick="selectPlan('monthly')"
-              id="plan_monthly"
-              class="plan-card cursor-pointer rounded-xl p-4 border-2 border-gray-200 bg-[#FBF9F5] transition"
-            >
+            <div onclick="selectPlan('monthly')" id="plan_monthly" class="plan-card cursor-pointer rounded-xl p-4 border-2 border-gray-200 bg-[#FBF9F5] transition">
               <div class="text-xs font-bold text-gray-500">月度探索版</div>
               <div class="mt-1 flex items-baseline gap-1">
                 <span class="text-xs font-bold text-gray-900">¥</span>
@@ -294,12 +285,7 @@
               <p class="text-[11px] text-gray-500 mt-2">适合短期密集攻克特定领域书单</p>
             </div>
 
-            <!-- 年度卡（主推） -->
-            <div
-              onclick="selectPlan('yearly')"
-              id="plan_yearly"
-              class="plan-card cursor-pointer relative rounded-xl p-4 border-2 border-[#D4AF37] bg-[#FFFDF7] shadow-sm transition"
-            >
+            <div onclick="selectPlan('yearly')" id="plan_yearly" class="plan-card cursor-pointer relative rounded-xl p-4 border-2 border-[#D4AF37] bg-[#FFFDF7] shadow-sm transition">
               <span class="absolute -top-2.5 right-3 px-2 py-0.5 text-[10px] font-bold rounded-full gold-gradient text-white">最受欢迎 · 省63%</span>
               <div class="text-xs font-bold text-[#9A7B2C]">年度智库版</div>
               <div class="mt-1 flex items-baseline gap-1">
@@ -310,12 +296,7 @@
               <p class="text-[11px] text-gray-600 mt-2">折合 ¥0.35/天，全年畅读 500+ 经典</p>
             </div>
 
-            <!-- 终身黑金卡 -->
-            <div
-              onclick="selectPlan('lifetime')"
-              id="plan_lifetime"
-              class="plan-card cursor-pointer rounded-xl p-4 border-2 border-gray-200 bg-[#FBF9F5] transition"
-            >
+            <div onclick="selectPlan('lifetime')" id="plan_lifetime" class="plan-card cursor-pointer rounded-xl p-4 border-2 border-gray-200 bg-[#FBF9F5] transition">
               <div class="text-xs font-bold text-[#14533C]">终身创始黑金</div>
               <div class="mt-1 flex items-baseline gap-1">
                 <span class="text-xs font-bold text-gray-900">¥</span>
@@ -327,34 +308,30 @@
           </div>
         </div>
 
-        <!-- 第二步：选择支付渠道与扫码结算 -->
+        <!-- 2. 微信 / 支付宝收款二维码区 -->
         <div class="bg-[#FBF9F5] rounded-2xl p-5 border border-[#EAE5DC]">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <span class="text-xs font-bold text-gray-700">2. 选择支付方式并扫码付款</span>
             <div class="flex gap-2">
-              <button
-                id="payTabWechat"
-                onclick="switchPayMethod('wechat')"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#07C160] text-white shadow-xs transition"
-              >
+              <button id="payTabWechat" onclick="switchPayMethod('wechat')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#07C160] text-white shadow-xs transition">
                 微信支付
               </button>
-              <button
-                id="payTabAlipay"
-                onclick="switchPayMethod('alipay')"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 transition"
-              >
+              <button id="payTabAlipay" onclick="switchPayMethod('alipay')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 transition">
                 支付宝
               </button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
-            <!-- 左侧收款二维码展示框 -->
-            <div class="sm:col-span-5 flex flex-col items-center justify-center bg-white p-4 rounded-xl border border-gray-200">
-              <div id="qrBox" class="w-40 h-40 rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center border border-gray-100">
-                <!-- 默认渲染高清晰度收款码占位，支持替换真实收款码图片 -->
-                <img id="payQrImg" src="" alt="收款码" class="w-full h-full object-contain" />
+            <!-- 左侧真实收款二维码框 -->
+            <div class="sm:col-span-5 flex flex-col items-center justify-center bg-white p-3 rounded-xl border border-gray-200 shadow-2xs">
+              <div class="w-44 h-44 rounded-lg overflow-hidden bg-white flex items-center justify-center">
+                <img
+                  id="payQrImg"
+                  src="https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0486.jpeg"
+                  alt="收款二维码"
+                  class="w-full h-full object-contain"
+                />
               </div>
               <span id="payChannelHint" class="text-[11px] font-semibold text-[#07C160] mt-2">请使用微信扫一扫支付</span>
             </div>
@@ -379,7 +356,6 @@
                 </button>
               </div>
 
-              <!-- 确认支付状态切换与提交 -->
               <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
                 <input id="paidConfirmCheck" type="checkbox" onchange="toggleConfirmPayBtn()" class="w-4 h-4 accent-[#14533C]" />
                 <span class="text-gray-700 font-medium">我已完成扫码付款并核对金额无误</span>
@@ -401,7 +377,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 弹窗：个人中心 / 独立账号隔离 / Supabase & 收款码配置 -->
+  <!-- 弹窗：个人中心 / 独立账号隔离 / Supabase 配置 -->
   <!-- ========================================================= -->
   <div id="profileModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/50 backdrop-blur-xs" onclick="closeProfileModal()"></div>
@@ -417,7 +393,6 @@
         <button onclick="closeProfileModal()" class="text-white/80 hover:text-white text-xl">✕</button>
       </div>
 
-      <!-- 统计概览 -->
       <div class="grid grid-cols-3 gap-3 p-5 bg-[#FBF9F5] border-b border-[#EAE5DC]">
         <button onclick="closeProfileModal(); openShelfDrawer();" class="bg-white p-3 rounded-xl border border-[#E5DFD5] hover:border-[#14533C] text-center transition cursor-pointer group">
           <div id="statShelfCount" class="text-xl font-extrabold text-gray-900 group-hover:text-[#14533C]">1</div>
@@ -487,17 +462,17 @@
           </div>
         </div>
 
-        <!-- 3. 站长收款码配置（可直接粘贴微信/支付宝收款码链接） -->
+        <!-- 3. 站长收款码配置 -->
         <div class="pt-4 border-t border-gray-200">
           <h4 class="font-bold text-gray-900 mb-2">💰 站长收款二维码配置（微信 & 支付宝）</h4>
           <div class="space-y-2.5 text-xs">
             <div>
-              <label class="block text-gray-500 mb-1">微信收款码图片 URL（或 GitHub 仓库图片路径如 ./wechat-pay.jpg）</label>
-              <input id="wechatQrInput" type="text" placeholder="https://... 或 ./wechat-pay.jpg" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+              <label class="block text-gray-500 mb-1">微信收款码图片 URL</label>
+              <input id="wechatQrInput" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
             </div>
             <div>
-              <label class="block text-gray-500 mb-1">支付宝收款码图片 URL（或 GitHub 仓库图片路径如 ./alipay.jpg）</label>
-              <input id="alipayQrInput" type="text" placeholder="https://... 或 ./alipay.jpg" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+              <label class="block text-gray-500 mb-1">支付宝收款码图片 URL</label>
+              <input id="alipayQrInput" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
             </div>
             <button onclick="saveQrConfig()" class="px-4 py-2 rounded-lg bg-[#9A7B2C] text-white font-semibold">保存收款码设置</button>
           </div>
@@ -533,11 +508,11 @@
 
   <script>
     // ==========================================
-    // 1. 默认收款码与套餐配置（站长可在此直接修改默认图片链接）
+    // 1. 专属收款码与套餐配置（已绑定你的 GitHub 收款码原图）
     // ==========================================
     const PAYMENT_CONFIG = {
-      wechatQr: "https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=07C160&data=WECHAT_PAY_MINDBRIEF_PRO",
-      alipayQr: "https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=1677FF&data=ALIPAY_MINDBRIEF_PRO",
+      wechatQr: "https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0486.jpeg",
+      alipayQr: "https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0485.jpeg",
       plans: {
         monthly: { id: "monthly", name: "月度探索版 (30天)", price: "29.00", label: "PRO 月度会员" },
         yearly:  { id: "yearly",  name: "年度智库版 (365天)", price: "129.00", label: "PRO 年度会员" },
@@ -662,7 +637,7 @@
     let supabaseClient = null;
 
     function initApp() {
-      const saved = localStorage.getItem("mindbrief_state_v3");
+      const saved = localStorage.getItem("mindbrief_state_v4");
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -688,7 +663,7 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem("mindbrief_state_v3", JSON.stringify({
+      localStorage.setItem("mindbrief_state_v4", JSON.stringify({
         nickname: appState.nickname,
         focus: appState.focus,
         isPro: appState.isPro,
@@ -1117,7 +1092,7 @@
     }
 
     // ==========================================
-    // 8. 15分钟精读弹窗与 AI 拆解（含 PRO 权限校验）
+    // 8. 15分钟精读弹窗与 AI 拆解
     // ==========================================
     function openReader(bookId) {
       const book = getAllBooks().find(b => b.id === bookId);

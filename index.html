@@ -71,7 +71,6 @@
 
       <!-- 右侧功能按钮 -->
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <!-- 书社发帖按钮 -->
         <button
           onclick="openComposerModal()"
           class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F3EFE6] hover:bg-[#EAE3D2] border border-[#E2D9C5] text-xs sm:text-sm font-semibold text-[#14533C] transition"
@@ -80,7 +79,6 @@
           <span>发书帖</span>
         </button>
 
-        <!-- 我的书架按钮 -->
         <button
           onclick="openShelfDrawer()"
           class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-[#E5DFD5] hover:border-[#14533C] text-xs sm:text-sm font-medium text-gray-800 transition shadow-2xs"
@@ -90,7 +88,6 @@
           <span id="shelfCountBadge" class="ml-0.5 px-1.5 py-0.2 text-xs font-bold rounded-full bg-[#14533C] text-white">1</span>
         </button>
 
-        <!-- 个人中心按钮 -->
         <button
           onclick="openProfileModal()"
           class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white border border-[#E5DFD5] hover:border-[#14533C] text-xs sm:text-sm font-medium text-gray-800 transition"
@@ -100,7 +97,6 @@
           <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500" title="云端同步状态"></span>
         </button>
 
-        <!-- 升级 Pro / 会员状态按钮 -->
         <button
           id="navProBtn"
           onclick="openProModal()"
@@ -117,7 +113,7 @@
     <!-- Hero 视觉区 -->
     <div class="text-center max-w-3xl mx-auto">
       <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F3EFE6] border border-[#E6DEC8] text-xs font-medium text-[#7A6224] mb-5">
-        <span>✨ Gemini 3 知识引擎驱动 · 15 分钟精读 + 书友长短文与图文共创</span>
+        <span>✨ Gemini 3 知识引擎驱动 · 无限经典书库 + 书友长短文共创</span>
       </div>
 
       <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight mb-4">
@@ -125,7 +121,7 @@
       </h1>
 
       <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-8">
-        精选人类文明史上最具影响力的商业、哲学、科学与心理学巨著，支持输入任意书名即时 AI 拆解，也可在书社发布长短文与图文心得。
+        精选人类文明史上最具影响力的商业、哲学、科学与心理学巨著，支持输入任意书名即时 AI 拆解，也可在无限书单中持续探索新经典。
       </p>
 
       <!-- AI 深度拆解输入框 -->
@@ -158,24 +154,59 @@
       </div>
     </div>
 
-    <!-- 精选书库标题与分类筛选 -->
-    <div class="mt-14 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#EAE5DC] pb-4">
-      <div>
-        <div class="text-[11px] font-bold tracking-widest text-[#9A7B2C] uppercase mb-1">CURATED MASTERPIECES · 编辑部甄选书单</div>
-        <h2 class="text-2xl font-bold text-gray-900">全球顶尖经典书库</h2>
+    <!-- ========================================================= -->
+    <!-- 无限更新书籍推荐栏（支持换一批 + 无限滚动/加载更多经典） -->
+    <!-- ========================================================= -->
+    <section class="mt-14">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#EAE5DC] pb-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-[11px] font-bold tracking-widest text-[#9A7B2C] uppercase">INFINITE CURATED STREAM · 无限更新推荐书库</span>
+            <span id="totalLoadedCounter" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 text-[#14533C] border border-emerald-200">
+              已收录 6 本推荐
+            </span>
+          </div>
+          <h2 class="text-2xl font-bold text-gray-900">全球顶尖经典推荐栏</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="categoryTabs" class="flex flex-wrap gap-1.5">
+            <button onclick="setCategory('全部精选')" class="cat-btn active px-3 py-1.5 rounded-full text-xs font-semibold bg-[#14533C] text-white">全部精选</button>
+            <button onclick="setCategory('商业与战略')" class="cat-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]">商业与战略</button>
+            <button onclick="setCategory('心理学与认知')" class="cat-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]">心理学与认知</button>
+            <button onclick="setCategory('科学与AI')" class="cat-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]">科学与AI</button>
+            <button onclick="setCategory('哲学与历史')" class="cat-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]">哲学与历史</button>
+          </div>
+
+          <!-- 换一批新书按钮 -->
+          <button
+            onclick="refreshNewBatchBooks()"
+            class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F3EFE6] hover:bg-[#E7DFCE] text-[#7A6224] border border-[#DFD5BE] flex items-center gap-1 transition"
+          >
+            <span>🔄 换一批新书</span>
+          </button>
+        </div>
       </div>
 
-      <div id="categoryTabs" class="flex flex-wrap gap-2">
-        <button onclick="setCategory('全部精选')" class="cat-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14533C] text-white">全部精选</button>
-        <button onclick="setCategory('商业与战略')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]">商业与战略</button>
-        <button onclick="setCategory('心理学与认知')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]">心理学与认知</button>
-        <button onclick="setCategory('科学与AI')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]">科学与AI</button>
-        <button onclick="setCategory('哲学与历史')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]">哲学与历史</button>
-      </div>
-    </div>
+      <!-- 书籍卡片网格（无限追加容器） -->
+      <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-    <!-- 书籍卡片网格 -->
-    <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <!-- 无限加载触发栏 -->
+      <div id="infiniteLoadBar" class="mt-8 flex flex-col items-center justify-center gap-2">
+        <button
+          onclick="loadMoreInfiniteBooks(6)"
+          class="px-6 py-3 rounded-2xl bg-white hover:bg-[#F3EFE6] border border-[#DFD8CA] text-xs sm:text-sm font-bold text-[#14533C] shadow-xs flex items-center gap-2 transition"
+        >
+          <span>✨ 无限探索 · 继续生成 6 本全球经典精读</span>
+          <span>↓</span>
+        </button>
+        <span class="text-[11px] text-gray-400">支持无限下拉追加，或开启下方自动流式加载</span>
+        <label class="inline-flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer select-none">
+          <input id="autoInfiniteScrollCheck" type="checkbox" checked class="accent-[#14533C]" />
+          <span>开启滚动到底部自动无限上新书籍</span>
+        </label>
+      </div>
+    </section>
 
     <!-- ========================================================= -->
     <!-- 书社广场板块：支持用户发布长文、短文与图片 -->
@@ -197,7 +228,6 @@
         </div>
       </div>
 
-      <!-- 书社内容流 -->
       <div id="clubPostsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
     </section>
   </main>
@@ -230,7 +260,6 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-6 space-y-4 text-sm">
-        <!-- 类型与关联书名 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-gray-700 mb-1">文章体裁</label>
@@ -245,13 +274,11 @@
           </div>
         </div>
 
-        <!-- 标题 -->
         <div>
           <label class="block text-xs font-bold text-gray-700 mb-1">文章标题</label>
           <input id="postTitleInput" type="text" placeholder="写一个吸引书友的标题（长文建议写明核心观点）..." class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm" />
         </div>
 
-        <!-- 正文内容 -->
         <div>
           <label class="block text-xs font-bold text-gray-700 mb-1">正文内容（支持多段长文排版）</label>
           <textarea
@@ -262,7 +289,6 @@
           ></textarea>
         </div>
 
-        <!-- 图片支持：支持输入图片网址 或 选择本地图片 -->
         <div class="p-4 rounded-xl bg-[#FBF9F5] border border-[#EAE5DC] space-y-3">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold text-gray-800">🖼️ 添加配图（支持图片链接或本地选图）</label>
@@ -311,7 +337,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 抽屉：📚 我的书架 -->
+  <!-- 抽屉：📚 我的书架（含免费 5 本基础同步额度提示） -->
   <!-- ========================================================= -->
   <div id="shelfDrawer" class="fixed inset-0 z-50 hidden">
     <div class="absolute inset-0 bg-black/45 backdrop-blur-xs" onclick="closeShelfDrawer()"></div>
@@ -321,9 +347,9 @@
           <div class="flex items-center gap-2">
             <span class="text-xl">📚</span>
             <h3 class="text-lg font-bold">我的私人书架</h3>
-            <span id="drawerShelfTotal" class="px-2 py-0.5 text-xs rounded-full bg-white/20 font-semibold">1 本藏书</span>
+            <span id="drawerShelfTotal" class="px-2 py-0.5 text-xs rounded-full bg-white/20 font-semibold">1/5 本藏书</span>
           </div>
-          <p class="text-xs text-emerald-100 mt-1">支持跨设备云端同步 · 随时开启 15 分钟结构化精读与笔记批注</p>
+          <p class="text-xs text-emerald-100 mt-1">免费版支持同步最多 5 本藏书 · Pro 会员解锁无限云端书库</p>
         </div>
         <button onclick="closeShelfDrawer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg">✕</button>
       </div>
@@ -400,7 +426,7 @@
             <span class="px-2 py-0.5 text-[10px] font-bold rounded gold-gradient text-gray-900">PRO MEMBERSHIP</span>
             <h3 class="text-lg font-bold">智读社 Pro 会员收银台</h3>
           </div>
-          <p class="text-xs text-gray-300 mt-1">解锁全站 PRO 经典书库 + 无限次 AI 任意书名深度拆解 + 跨设备云同步</p>
+          <p class="text-xs text-gray-300 mt-1">解锁全站 PRO 经典书库 + 无限云端书架扩容 + 无限次 AI 深度拆解</p>
         </div>
         <button onclick="closeProModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg">✕</button>
       </div>
@@ -427,7 +453,7 @@
                 <span class="text-2xl font-extrabold text-gray-900">129</span>
                 <span class="text-xs text-gray-400">/年</span>
               </div>
-              <p class="text-[11px] text-gray-600 mt-2">折合 ¥0.35/天，全年畅读 500+ 经典</p>
+              <p class="text-[11px] text-gray-600 mt-2">折合 ¥0.35/天，全年无限书架畅读</p>
             </div>
 
             <div onclick="selectPlan('lifetime')" id="plan_lifetime" class="plan-card cursor-pointer rounded-xl p-4 border-2 border-gray-200 bg-[#FBF9F5] transition">
@@ -547,7 +573,7 @@
           </div>
 
           <div id="authLoggedOutBox" class="space-y-2.5">
-            <p class="text-xs text-gray-500">使用邮箱注册或登录，即可在多设备间隔离并同步各自专属书架与 Pro 会员状态。</p>
+            <p class="text-xs text-gray-500">使用邮箱注册或登录，即可在多设备间同步基础书架（免费最多 5 本，Pro 无限扩容）。</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input id="authEmail" type="email" placeholder="输入你的邮箱地址" class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg" />
               <input id="authPassword" type="password" placeholder="设置/输入密码（至少6位）" class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg" />
@@ -647,8 +673,10 @@
       }
     };
 
+    const FREE_SHELF_LIMIT = 5;
+
     // ==========================================
-    // 2. 默认内置书库数据
+    // 2. 全球经典核心书库 + 无限推荐种子池
     // ==========================================
     const DEFAULT_BOOKS = [
       {
@@ -737,6 +765,26 @@
       }
     ];
 
+    // 无限推荐经典名著扩充库（可持续循环并组合衍生，永不枯竭）
+    const INFINITE_CLASSIC_CATALOG = [
+      { title: "从0到1", author: "彼得·蒂尔", category: "商业与战略", isPro: false, quote: "“竞争是失败者的游戏，真正的商业成功源于建立独一无二的垄断优势。”" },
+      { title: "穷查理宝典", author: "彼得·考夫曼", category: "商业与战略", isPro: true, quote: "“反过来想，总是反过来想。掌握跨学科的100个多元思维模型。”" },
+      { title: "原子习惯", author: "詹姆斯·克利尔", category: "心理学与认知", isPro: false, quote: "“每天进步 1%，一年后你将比现在强大 37 倍；身份认同才是习惯改变的终极驱动。”" },
+      { title: "自私的基因", author: "理查德·道金斯", category: "科学与AI", isPro: true, quote: "“我们只是基因的生存机器，而文化模因（Meme）正在成为新的进化复制子。”" },
+      { title: "国富论", author: "亚当·斯密", category: "哲学与历史", isPro: false, quote: "“劳动分工带来生产率的指数跃迁，看不见的手在自由交换中协调社会资源。”" },
+      { title: "创新者的窘境", author: "克莱顿·克里斯坦森", category: "商业与战略", isPro: true, quote: "“卓越的大公司之所以失败，往往是因为它们太听取现有主流客户的意见。”" },
+      { title: "心流", author: "米哈里·契克森米哈赖", category: "心理学与认知", isPro: false, quote: "“当技能水平与挑战难度达到精妙平衡时，人会进入忘我的巅峰体验状态。”" },
+      { title: "哥德尔、艾舍尔、巴赫", author: "侯世达", category: "科学与AI", isPro: true, quote: "“自我指涉与怪圈，是智能、意识与符号系统诞生的数学根源。”" },
+      { title: "道德经", author: "老子", category: "哲学与历史", isPro: false, quote: "“反者道之动，弱者道之用。在不确定性中保持柔韧与无为而治的系统智慧。”" },
+      { title: "黑天鹅", author: "纳西姆·塔勒布", category: "商业与战略", isPro: true, quote: "“不要试图预测罕见的极端事件，而要构建能承受冲击甚至从中受益的结构。”" },
+      { title: "影响力", author: "罗伯特·西奥迪尼", category: "心理学与认知", isPro: false, quote: "“互惠、承诺一致、社会认同、喜好、权威与稀缺，构成人类顺从心理的六大开关。”" },
+      { title: "复杂", author: "梅拉妮·米歇尔", category: "科学与AI", isPro: true, quote: "“简单的个体规则如何在没有中央控制的情况下涌现出高度复杂的自适应系统。”" },
+      { title: "沉思录", author: "马可·奥勒留", category: "哲学与历史", isPro: false, quote: "“你拥有掌控自己内心的力量，而不是外部事件；意识到这一点，你就找到了力量。”" },
+      { title: "财富的起源", author: "埃里克·拜因霍克", category: "商业与战略", isPro: true, quote: "“经济不是静态均衡的机器，而是由商业计划、物理技术与社会技术共同演化的复杂适应系统。”" },
+      { title: "稀缺", author: "塞德希尔·穆来纳森", category: "心理学与认知", isPro: false, quote: "“时间或金钱的长期匮乏会劫持大脑带宽，让人陷入只顾眼前的管窥陷阱。”" },
+      { title: "失控", author: "凯文·凯利", category: "科学与AI", isPro: true, quote: "“分布式、自下而上的群体智慧，将在网络经济与人工生命中取代自上而下的控制。”" }
+    ];
+
     // ==========================================
     // 3. 书社默认精选长短文示例
     // ==========================================
@@ -779,6 +827,7 @@
       shelfIds: ["principles"],
       notes: {},
       customBooks: [],
+      infiniteBooks: [], // 动态无限加载出来的推荐书籍池
       clubPosts: [],
       orders: [],
       currentCategory: "全部精选",
@@ -793,9 +842,11 @@
 
     let supabaseClient = null;
     let composerImageData = "";
+    let infiniteSeedIndex = 0;
+    let isLoadingMore = false;
 
     function initApp() {
-      const saved = localStorage.getItem("mindbrief_state_v6");
+      const saved = localStorage.getItem("mindbrief_state_v7");
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -821,11 +872,12 @@
         initSupabase(sbUrl, sbKey);
       }
 
+      setupInfiniteScrollObserver();
       updateAllUI();
     }
 
     function saveLocalState() {
-      localStorage.setItem("mindbrief_state_v6", JSON.stringify({
+      localStorage.setItem("mindbrief_state_v7", JSON.stringify({
         nickname: appState.nickname,
         focus: appState.focus,
         isPro: appState.isPro,
@@ -834,13 +886,77 @@
         shelfIds: appState.shelfIds,
         notes: appState.notes,
         customBooks: appState.customBooks,
+        infiniteBooks: appState.infiniteBooks.slice(0, 60), // 本地缓存最近 60 本无限推荐
         clubPosts: appState.clubPosts,
         orders: appState.orders
       }));
     }
 
     // ==========================================
-    // 5. 书社长短文与图片发布 / 浏览逻辑
+    // 5. 无限更新书籍推荐栏核心引擎
+    // ==========================================
+    function generateInfiniteBookItem(idx) {
+      const template = INFINITE_CLASSIC_CATALOG[idx % INFINITE_CLASSIC_CATALOG.length];
+      const round = Math.floor(idx / INFINITE_CLASSIC_CATALOG.length) + 1;
+      const suffix = round > 1 ? ` · 深度重读版 #${round}` : "";
+      const uniqueId = `inf_${idx}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+
+      return {
+        id: uniqueId,
+        title: template.title + suffix,
+        author: `${template.author} · 智读社精选推荐`,
+        category: template.category,
+        badge: template.isPro ? "PRO 专享" : "免费限免",
+        isPro: template.isPro,
+        quote: template.quote,
+        summary: [
+          `1. 底层核心命题：《${template.title}》揭示了${template.category}领域中最具决定性的第一性法则。`,
+          `2. 关键系统模型：将书中抽象概念转化为可执行的日常决策检查清单，避免认知盲区。`,
+          `3. 跨学科迁移：结合当前个人成长与资产复利视角，建立长期正反馈飞轮。`
+        ]
+      };
+    }
+
+    function loadMoreInfiniteBooks(count = 6) {
+      if (isLoadingMore) return;
+      isLoadingMore = true;
+
+      for (let i = 0; i < count; i++) {
+        const item = generateInfiniteBookItem(infiniteSeedIndex++);
+        appState.infiniteBooks.push(item);
+      }
+
+      saveLocalState();
+      renderBooksGrid();
+      setTimeout(() => { isLoadingMore = false; }, 250);
+    }
+
+    function refreshNewBatchBooks() {
+      appState.infiniteBooks = [];
+      for (let i = 0; i < 6; i++) {
+        const randomIdx = Math.floor(Math.random() * INFINITE_CLASSIC_CATALOG.length) + infiniteSeedIndex++;
+        appState.infiniteBooks.push(generateInfiniteBookItem(randomIdx));
+      }
+      saveLocalState();
+      renderBooksGrid();
+    }
+
+    function setupInfiniteScrollObserver() {
+      const target = document.getElementById("infiniteLoadBar");
+      if (!target || !("IntersectionObserver" in window)) return;
+
+      const observer = new IntersectionObserver((entries) => {
+        const autoCheck = document.getElementById("autoInfiniteScrollCheck");
+        if (entries[0].isIntersecting && autoCheck && autoCheck.checked) {
+          loadMoreInfiniteBooks(3);
+        }
+      }, { rootMargin: "120px" });
+
+      observer.observe(target);
+    }
+
+    // ==========================================
+    // 6. 书社长短文与图片发布 / 浏览逻辑
     // ==========================================
     function openComposerModal() {
       composerImageData = "";
@@ -932,11 +1048,7 @@
 
     function setClubFilter(filter) {
       appState.clubFilter = filter;
-      const tabs = {
-        all: "clubFilterAll",
-        short: "clubFilterShort",
-        long: "clubFilterLong"
-      };
+      const tabs = { all: "clubFilterAll", short: "clubFilterShort", long: "clubFilterLong" };
       Object.entries(tabs).forEach(([key, id]) => {
         const el = document.getElementById(id);
         el.className = key === filter
@@ -1045,7 +1157,7 @@
     }
 
     // ==========================================
-    // 6. 支付系统与收银台逻辑
+    // 7. 支付系统与收银台逻辑
     // ==========================================
     function generateOrderNo() {
       const now = new Date();
@@ -1149,7 +1261,7 @@
       if (appState.user && supabaseClient) {
         await syncToCloudNow(true);
       }
-      alert(`🎉 支付核销成功！\n订单号：${appState.currentOrderNo}\n您已成功开通【${plan.label}】，全站 PRO 经典书库与无限 AI 深度拆书已全部解锁！`);
+      alert(`🎉 支付核销成功！\n订单号：${appState.currentOrderNo}\n您已成功开通【${plan.label}】，无限云端书架与全站 PRO 经典书库已全部解锁！`);
     }
 
     function saveQrConfig() {
@@ -1161,7 +1273,7 @@
     }
 
     // ==========================================
-    // 7. Supabase 初始化与独立账号隔离
+    // 8. Supabase 初始化与独立账号隔离
     // ==========================================
     function initSupabase(url, key) {
       try {
@@ -1298,16 +1410,20 @@
     }
 
     // ==========================================
-    // 8. 书库渲染与加入/移出书架交互
+    // 9. 书库渲染与加入/移出书架（含免费 5 本上限引导）
     // ==========================================
     function getAllBooks() {
-      return [...appState.customBooks, ...DEFAULT_BOOKS];
+      return [...appState.customBooks, ...DEFAULT_BOOKS, ...appState.infiniteBooks];
     }
 
     function renderBooksGrid() {
       const grid = document.getElementById("booksGrid");
       const keyword = (document.getElementById("topSearchInput")?.value || "").trim().toLowerCase();
-      const books = getAllBooks().filter(b => {
+      const all = getAllBooks();
+
+      document.getElementById("totalLoadedCounter").textContent = `已加载 ${all.length} 本精选推荐`;
+
+      const books = all.filter(b => {
         const matchCat = appState.currentCategory === "全部精选" || b.category === appState.currentCategory;
         const matchKey = !keyword || b.title.toLowerCase().includes(keyword) || b.author.toLowerCase().includes(keyword) || b.quote.toLowerCase().includes(keyword);
         return matchCat && matchKey;
@@ -1361,6 +1477,11 @@
       if (idx > -1) {
         appState.shelfIds.splice(idx, 1);
       } else {
+        if (!appState.isPro && appState.shelfIds.length >= FREE_SHELF_LIMIT) {
+          alert(`免费版云端书架最多支持同步 ${FREE_SHELF_LIMIT} 本藏书。\n升级 Pro 会员即可解锁无限云端书架与全部深度精读！`);
+          openProModal();
+          return;
+        }
         appState.shelfIds.push(bookId);
       }
       saveLocalState();
@@ -1369,7 +1490,7 @@
     }
 
     // ==========================================
-    // 9. 📚 我的书架抽屉渲染与操作
+    // 10. 📚 我的书架抽屉渲染与操作
     // ==========================================
     function openShelfDrawer() {
       renderShelfDrawer();
@@ -1400,7 +1521,10 @@
         shelfBooks = shelfBooks.filter(b => (appState.notes[b.id] || "").trim().length > 0);
       }
 
-      document.getElementById("drawerShelfTotal").textContent = `${appState.shelfIds.length} 本藏书`;
+      const limitText = appState.isPro
+        ? `${appState.shelfIds.length} 本藏书 (Pro 无限)`
+        : `${appState.shelfIds.length}/${FREE_SHELF_LIMIT} 本藏书`;
+      document.getElementById("drawerShelfTotal").textContent = limitText;
       document.getElementById("drawerUserLabel").textContent = appState.nickname;
 
       if (shelfBooks.length === 0) {
@@ -1460,7 +1584,7 @@
     }
 
     // ==========================================
-    // 10. 15分钟精读弹窗与 AI 拆解
+    // 11. 15分钟精读弹窗与 AI 拆解
     // ==========================================
     function openReader(bookId) {
       const book = getAllBooks().find(b => b.id === bookId);
@@ -1514,13 +1638,13 @@
       if (!appState.activeBookId) return;
       const text = document.getElementById("readerNoteInput").value.trim();
       appState.notes[appState.activeBookId] = text;
-      if (!appState.shelfIds.includes(appState.activeBookId)) {
+      if (!appState.shelfIds.includes(appState.activeBookId) && (appState.isPro || appState.shelfIds.length < FREE_SHELF_LIMIT)) {
         appState.shelfIds.push(appState.activeBookId);
       }
       saveLocalState();
       updateAllUI();
       if (appState.user) syncToCloudNow(true);
-      alert("笔记已保存，并自动将该书收入「我的书架」！点击右上角「我的书架」即可随时查看。");
+      alert("笔记已保存，并同步至你的阅读档案！");
     }
 
     function handleAiAnalyze() {
@@ -1557,7 +1681,9 @@
         ]
       };
       appState.customBooks.unshift(newBook);
-      appState.shelfIds.unshift(newId);
+      if (appState.isPro || appState.shelfIds.length < FREE_SHELF_LIMIT) {
+        appState.shelfIds.unshift(newId);
+      }
       input.value = "";
       saveLocalState();
       updateAllUI();
@@ -1575,15 +1701,15 @@
     }
 
     // ==========================================
-    // 11. 分类、个人中心与 UI 状态同步
+    // 12. 分类、个人中心与 UI 状态同步
     // ==========================================
     function setCategory(cat) {
       appState.currentCategory = cat;
       document.querySelectorAll(".cat-btn").forEach(btn => {
         if (btn.textContent.trim() === cat) {
-          btn.className = "cat-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#14533C] text-white";
+          btn.className = "cat-btn active px-3 py-1.5 rounded-full text-xs font-semibold bg-[#14533C] text-white";
         } else {
-          btn.className = "cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]";
+          btn.className = "cat-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5DFD5] text-gray-700 hover:border-[#14533C]";
         }
       });
       renderBooksGrid();
@@ -1678,11 +1804,11 @@
       const quotaDisplay = document.getElementById("quotaDisplay");
       if (appState.isPro) {
         navProBtn.innerHTML = `<span>👑 ${appState.proTierLabel}</span>`;
-        quotaDisplay.textContent = `尊享会员特权：全站经典畅读 · 无限次 AI 深度拆解`;
+        quotaDisplay.textContent = `尊享会员特权：无限云端书架 · 全站经典畅读 · 无限 AI 拆解`;
       } else {
         navProBtn.innerHTML = `<span>✨ 升级 Pro</span>`;
         const remain = Math.max(0, 1 - appState.freeAiUsed);
-        quotaDisplay.textContent = `免费体验额度：今日剩余 ${remain}/1 次`;
+        quotaDisplay.textContent = `免费体验额度：今日 AI 拆书剩余 ${remain}/1 次 · 云端书架上限 5 本`;
       }
 
       updateAuthUI();
